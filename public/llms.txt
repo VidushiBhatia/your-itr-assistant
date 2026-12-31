@@ -5,6 +5,7 @@
 ## Core Files for LLMs & Agents
 
 - [Master Playbook (single-file walkthrough)](./playbook.md): Complete Gate 0 eligibility check, Task 1 vs Task 2 fork, Gate 1 document checklist (including SOT CSVs), privacy hard-stop rules, and Agent B JSON review template.
+- [Public FAQs](./guides/faq.md): Plain-English answers covering privacy, scope boundaries, Task 1 vs Task 2, local profile caching, and document decisions.
 - [Where to Download Guide](./guides/where-to-download.md): Step-by-step instructions to download AIS/TIS JSON, Form 16, Indian broker Tax P&L reports, MFCentral CAS, E*TRADE / Charles Schwab / Vested exports, prior-year ITR JSON, and Source-of-Truth (SOT) CSVs.
 - [AY 2026–27 Rules Summary](./rules/ay-2026-27.md): Frozen v1 scope, tax lanes, and hard-stop summary for AY 2026–27 (FY 2025–26).
 

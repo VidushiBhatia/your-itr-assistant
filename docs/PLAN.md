@@ -78,13 +78,14 @@ The roadmap follows the **end-user journey** from eligibility check to printable
 - Publish the static LLM-readable layer: `public/llms.txt`, `public/playbook.md`, `public/guides/where-to-download.md`, `public/rules/ay-2026-27.md`, and `skills/itr-copilot/SKILL.md`.
 - Add synthetic-only fixture pack in `tests/fixtures/synthetic_filer_01/`.
 
-### Phase 1 — Entry Gate (Gate 0: *"Is this tool right for you?"*) *(Next)*
+### Phase 1 — Entry Gate (Gate 0: *"Is this tool right for you?"*) *(Complete)*
 
 - Ask 8–10 plain-English, jargon-free eligibility questions covering age `< 60`, full-year ROR residency (never moved out of India), salaried at listed companies / MNC Indian subsidiaries, no `Schedule HP` (rental or home-loan `24(b)`), no foreign bank accounts / `401(k)` / non-US assets, locked US brokers (`E*TRADE`, `Charles Schwab`, `Vested`), no unlisted ESOPs / F&O / crypto / SGBs / NCDs, and timely `139(1)` or revised `139(5)` window before `31 Dec 2026`.
-- Return an instant **Eligible** pass or **Hard Stop + CA referral** in both the browser app and the Free LLM Playbook.
-- if possible save user profiles in local cache allowing them to reuse old profile and not enter details again and again. warn them old profile is beign used.
+- Return an instant **Eligible** pass (with deterministic SHA-256 sign-off fingerprint) or **Hard Stop + CA referral** in both the browser app and the Free LLM Playbook.
+- Save user profiles in local browser cache (`localStorage`) so users can reuse previous answers without re-entering them, displaying a clear warning banner whenever an older cached profile is restored (with 1-click clear/restart).
+- Maintain a **Public FAQs** section (`public/guides/faq.md`, also rendered in the in-app **FAQs** tab) updated through every phase to track all public, user-facing product decisions.
 
-### Phase 2 — Guided Document Checklist & Local Dropzone (Gate 1: *"What files do you need?"*)
+### Phase 2 — Guided Document Checklist & Local Dropzone (Gate 1: *"What files do you need?"*) *(Complete)*
 
 - Provide simple Yes/No income toggles that auto-generate signed **Negative Declarations** for every inactive lane.
 - Display step-by-step **"Where to download"** walkthroughs for `AIS`/`TIS` JSON, `Form 16`, Indian broker Tax P&L reports, `MFCentral`, `E*TRADE`/`Charles Schwab`/`Vested`, and prior-year ITR JSON (`Schedule CFL`).
@@ -93,7 +94,7 @@ The roadmap follows the **end-user journey** from eligibility check to printable
   - **`US Stock/ETF Historical Prices CSV`** (`CY 2025` & `FY 2025–26` daily USD closing/high prices for `Schedule FA` initial, peak, and closing values)
 - Provide a local drag-and-drop inbox with automatic file classification (`DOC-001`, …) and a hard Gate 1 stop if broker Tax P&L or required SOT CSVs are missing.
 
-### Phase 3 — Core Local Parsers & Cross-Source Discrepancy Engine (*"Do all your numbers agree?"*)
+### Phase 3 — Core Local Parsers & Cross-Source Discrepancy Engine (*"Do all your numbers agree?"*) *(Next)*
 
 - Build in-browser parsers for `AIS`/`TIS` JSON, `Form 16` (single/multi-employer), bank interest/dividends, broker-generated Tax P&L reports (plus a Tax P&L CSV column mapper — strictly no raw tradebooks), `MFCentral` / CAMS / KFintech statements, and prior-year ITR JSON (`Schedule CFL`).
 - Build the side-by-side **Cross-Source Discrepancy Matrix** (`AIS`/`TIS` vs `Form 16` vs Broker Tax P&L vs `MFCentral`), classifying Red/Yellow deltas and identifying candidates for **AIS Feedback** on the Income Tax Portal.

@@ -16,6 +16,7 @@ describe('Phase 0 repository layout', () => {
       'docs/PDF_SPECS.md',
       'public/llms.txt',
       'public/playbook.md',
+      'public/guides/faq.md',
       'public/guides/where-to-download.md',
       'public/rules/ay-2026-27.md',
       'skills/itr-copilot/SKILL.md',

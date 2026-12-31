@@ -35,5 +35,6 @@ jobs:
           grep -q "connect-src 'none'" apps/web/dist/index.html
           test -f apps/web/dist/playbook.md
           test -f apps/web/dist/llms.txt
+          test -f apps/web/dist/guides/faq.md
           test -f apps/web/dist/guides/where-to-download.md
           test -f apps/web/dist/rules/ay-2026-27.md

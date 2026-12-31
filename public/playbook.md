@@ -19,18 +19,23 @@ Also: **never guess exchange rates, stock prices, or tax math**. All parsing, `U
 
 ## Step 1 — Gate 0 Entry Gate (*"Is this tool right for you?"*)
 
-Ask these 10 plain-English questions one group at a time. Wait for answers. **Any disqualifying answer = immediate HARD STOP → advise consulting a qualified Chartered Accountant (CA).**
+Ask these 10 plain-English Yes/No questions one group at a time. Wait for answers. **Any disqualifying answer = immediate HARD STOP → advise consulting a qualified Chartered Accountant (CA).**
 
-1. Are you filing as an **Individual** (not HUF, trust, estate, or deceased person)?
-2. Were you **under age 60** for all of FY 2025–26 (not a senior or super-senior citizen)?
-3. Were you **Resident & Ordinarily Resident (ROR)** in India, lived in India, and **never moved out of India** (no NRI, RNOR, split-year residency, or foreign salary)?
-4. Is this for **AY 2026–27**, and is it either a **timely original return u/s 139(1)** or a **revised return u/s 139(5) on or before 31 Dec 2026**? *(Note: opting into Old Tax Regime requires the original return to be filed timely u/s 139(1).)*
-5. Is your earned income strictly **salary from one or more listed companies or Indian subsidiaries of listed MNCs** (zero business, freelance, or consulting income)?
-6. Confirm you are **not a director of any company** and **not a partner in any partnership firm / LLP**.
-7. Confirm you have **zero House Property claims (`Schedule HP`)** — no rental/let-out property income and no home-loan interest deduction u/s `24(b)`. *(Simple HRA u/s `10(13A)` under Old Regime IS supported.)*
-8. Confirm you have **zero standalone foreign bank accounts (`Schedule FA` Table A1)**, **zero `401(k)` / `IRA` / foreign pensions**, and **zero non-US stocks or non-US currencies**.
-9. If you hold foreign equity / RSUs / ESPPs / US ETFs, confirm they are strictly **US-listed (`USD` only)** on **`E*TRADE`**, **`Charles Schwab`**, or **`Vested`**.
-10. Confirm you have **zero** of these excluded items: unlisted shares or **unlisted/private startup ESOPs**, **SGBs**, **bonds/NCDs**, **REITs/InvITs**, **physical gold or real estate capital gains**, intraday trading, F&O, crypto/VDAs, or agricultural income `> ₹5,000`.
+Questions requiring **Yes**:
+1. Are you filing your own personal tax return (not an HUF, trust, estate, or on behalf of a deceased person)?
+2. Were you **under age 60** for the entire financial year (`1 Apr 2025 – 31 Mar 2026`)?
+3. Have you always lived in India as an Indian resident (**never an NRI/RNOR and never earned foreign salary**)?
+4. Is this for **FY 2025–26 (AY 2026–27)**, and are you filing either on time (original return u/s `139(1)`) or revising a timely return on or before **`31 Dec 2026`** (u/s `139(5)`)? *(Note: opting into Old Tax Regime requires the original return to be filed timely u/s `139(1)`.)*
+5. Is your earned job income strictly **salary from one or more listed companies or Indian subsidiaries of listed MNCs** (zero freelancing, consulting, or business income)?
+
+Questions requiring **No**:
+6. Were you a **director of any company** or a **partner in a partnership firm / LLP** during FY 2025–26?
+7. Do you have **rental income from a house/flat**, or do you want to claim **home-loan interest (`Schedule HP` / Sec `24(b)`)**? *(Simple HRA tax saving for paying rent under Old Regime IS supported.)*
+8. Do you have any **standalone foreign bank account (`Table A1`)**, **foreign pension (`401(k)`/`IRA`)**, foreign property, or **stocks/ETFs outside the US (non-`USD` currencies)**?
+9. Do you hold US stocks, ETFs, RSUs, or ESPPs on any platform **other than `E*TRADE`, `Charles Schwab`, or `Vested`**? *(Answer No if you have no US stocks or only use those three platforms in `USD`.)*
+10. Did you have any of these in FY 2025–26: unlisted shares or **private-startup ESOPs**, **SGBs**, **bonds/NCDs**, **REITs/InvITs**, intraday trading, F&O, crypto/VDAs, sale of real estate or physical gold, lottery/gaming winnings, or agricultural income `> ₹5,000`?
+
+For common user questions about why a rule or exclusion exists, see `guides/faq.md`.
 
 ---
 

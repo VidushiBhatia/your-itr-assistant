@@ -252,6 +252,377 @@ table.scope-table th {
   background: #eef3fa;
 }
 
+.alert-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+
+.alert-warning {
+  background: var(--yellow-bg);
+  color: var(--yellow-fg);
+  border-color: #f6dc8a;
+}
+
+.btn-danger-outline {
+  border-color: #dc2626;
+  color: #991b1b;
+  background: #fff;
+}
+
+.btn-danger-outline:hover {
+  background: var(--red-bg);
+}
+
+.gate0-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e5ebf3;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 160ms ease;
+}
+
+.progress-fill.progress-green {
+  background: #15803d;
+}
+
+.progress-fill.progress-red {
+  background: #b91c1c;
+}
+
+.gate0-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.field-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-input {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  background: #fff;
+  color: var(--text);
+}
+
+.question-card {
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.question-card.question-pass {
+  border-color: #b7e4c7;
+}
+
+.question-card.question-stop {
+  border-color: #f5bcbc;
+  background: #fffafa;
+}
+
+.question-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.question-body {
+  flex: 1 1 420px;
+}
+
+.question-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.q-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #eaf0f8;
+  color: #1f3352;
+}
+
+.question-text {
+  margin: 2px 0 0;
+  font-size: 0.94rem;
+}
+
+.question-helper {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+}
+
+.yes-no-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.choice-btn {
+  min-width: 68px;
+  justify-content: center;
+}
+
+.choice-btn.choice-ok {
+  background: var(--green-bg);
+  color: var(--green-fg);
+  border-color: #15803d;
+}
+
+.choice-btn.choice-stop {
+  background: var(--red-bg);
+  color: var(--red-fg);
+  border-color: #b91c1c;
+}
+
+.inline-stop-reason {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--red-bg);
+  color: var(--red-fg);
+  font-size: 0.86rem;
+}
+
+.verdict-card.verdict-stop {
+  border-color: #dc2626;
+  background: #fff5f5;
+}
+
+.verdict-card.verdict-pass {
+  border-color: #15803d;
+  background: #f3fbf5;
+}
+
+.verdict-card.verdict-neutral {
+  background: #f9fbfe;
+}
+
+.signoff-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #b7e4c7;
+  background: #fff;
+  font-size: 0.86rem;
+}
+
+.hash-text {
+  font-family: var(--mono);
+  word-break: break-all;
+}
+
+.faq-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #f9fbfe;
+}
+
+.faq-item summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq-item p {
+  margin: 8px 0 2px;
+  font-size: 0.92rem;
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.toggle-row:last-child {
+  border-bottom: none;
+}
+
+.choice-btn.choice-neutral {
+  background: #eaf0f8;
+  color: #1f3352;
+  border-color: #64748b;
+}
+
+.broker-picker {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f4f7fb;
+  border: 1px solid var(--border);
+}
+
+.broker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.broker-chip-active {
+  background: #e0ebff;
+  border-color: var(--primary);
+  color: #1e3a8a;
+}
+
+.neg-decl-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #f9fbfe;
+  font-size: 0.88rem;
+}
+
+.neg-decl-box summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checklist-subheading {
+  margin: 12px 0 8px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.checklist-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: #fff;
+}
+
+.checklist-card.checklist-ok {
+  border-color: #b7e4c7;
+  background: #f7fcf8;
+}
+
+.checklist-card.checklist-bad {
+  border-color: #f5bcbc;
+  background: #fff8f8;
+}
+
+.checklist-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.download-guide {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.download-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.download-guide p {
+  margin: 6px 0 0;
+  color: var(--text);
+}
+
+.dropzone {
+  border: 2px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 26px 16px;
+  text-align: center;
+  background: #f9fbfe;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.dropzone-active {
+  border-color: var(--primary);
+  background: #eef4ff;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.doc-warnings {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 0.8rem;
+  color: var(--red-fg);
+}
+
 @page {
   size: A4;
   margin: 14mm;
