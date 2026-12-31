@@ -1,2 +1,0 @@
-"""Three-gate validation pipeline."""
-

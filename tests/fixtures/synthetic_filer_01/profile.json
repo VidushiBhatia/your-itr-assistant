@@ -1,0 +1,21 @@
+{
+  "assessment_year": "AY_2026_27",
+  "doc_id": "DOC-001",
+  "filing_window": "TIMELY_139_1",
+  "name": "Aarav Sample",
+  "pan": "ABCDE1234F",
+  "aadhaar": "1234 5678 9012",
+  "dob": "1994-05-10",
+  "age_under_60": true,
+  "residency": "ROR",
+  "never_moved_out_of_india": true,
+  "email": "aarav.sample@example.com",
+  "phone": "+91 9876543210",
+  "address": "42 Fictional Residency, Bengaluru 560001",
+  "employerName": "Sample Listed Corp India Pvt Ltd",
+  "tan": "ABCD12345E",
+  "has_schedule_hp": false,
+  "has_foreign_bank_account": false,
+  "us_brokers": ["CHARLES_SCHWAB"],
+  "currencies": ["INR", "USD"]
+}

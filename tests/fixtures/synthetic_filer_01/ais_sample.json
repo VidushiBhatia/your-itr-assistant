@@ -1,0 +1,25 @@
+{
+  "assessment_year": "AY_2026_27",
+  "synthetic": true,
+  "pan": "ABCDE1234F",
+  "entries": [
+    {
+      "category": "SALARY",
+      "source_code": "TDS-192",
+      "reported_amount_inr": 2850000,
+      "tds_inr": 420000
+    },
+    {
+      "category": "SAVINGS_INTEREST",
+      "source_code": "SFT-016",
+      "reported_amount_inr": 18450,
+      "tds_inr": 0
+    },
+    {
+      "category": "INDIAN_DIVIDEND",
+      "source_code": "TDS-194",
+      "reported_amount_inr": 12500,
+      "tds_inr": 1250
+    }
+  ]
+}

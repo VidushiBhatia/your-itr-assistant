@@ -1,0 +1,7 @@
+date,ticker,currency,close_usd,high_usd,source
+2025-01-02,ACME,USD,100.00,101.50,Synthetic Fixture (NOT real market price)
+2025-03-14,ACME,USD,118.40,121.00,Synthetic Fixture (NOT real market price)
+2025-06-15,ACME,USD,142.20,148.90,Synthetic Fixture (NOT real market price)
+2025-09-30,ACME,USD,131.75,134.10,Synthetic Fixture (NOT real market price)
+2025-12-30,ACME,USD,136.50,137.10,Synthetic Fixture (NOT real market price)
+2026-03-31,ACME,USD,144.00,146.20,Synthetic Fixture (NOT real market price)

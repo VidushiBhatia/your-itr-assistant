@@ -17,17 +17,25 @@ data/
 # Public reference datasets and synthetic fixtures are allowed
 !reference/**/*.csv
 !reference/**/*.json
+!reference/manifest.json
 !tests/fixtures/**/*.csv
 !tests/fixtures/**/*.json
 
-# Python and OS artifacts
-__pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.venv/
-venv/
-.DS_Store
+# TypeScript / npm workspace config JSON files are allowed
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.*.json
+!packages/*/package.json
+!packages/*/tsconfig.json
+!apps/*/package.json
+!apps/*/tsconfig.json
 
+# Node / Vite build artifacts
+node_modules/
+dist/
+.vite/
+coverage/
+
+# OS artifacts
+.DS_Store

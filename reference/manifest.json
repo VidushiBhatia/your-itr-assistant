@@ -1,0 +1,40 @@
+{
+  "assessment_year": "AY_2026_27",
+  "financial_year": "FY_2025_26",
+  "schedule_fa_calendar_year": "CY_2025",
+  "currency_scope": ["INR", "USD"],
+  "datasets": [
+    {
+      "id": "itr2_schema_ay_2026_27",
+      "path": "reference/itr_schemas/ay_2026_27_itr2_schema.json",
+      "description": "Official CBDT ITR-2 JSON schema for Assessment Year 2026-27",
+      "status": "pending_verified_download",
+      "source": null,
+      "effective_date": null,
+      "retrieved_at": null,
+      "sha256": null
+    },
+    {
+      "id": "sbi_ttbr_usd_cy2025_fy2025_26",
+      "path": "reference/sbi_ttbr/usd_sbi_ttbr_cy2025_fy2025_26.csv",
+      "description": "Historical daily USD SBI Telegraphic Transfer Buying Rates covering Dec 2024 through Mar 2026 (Rule 115 + CY 2025 Schedule FA)",
+      "required_columns": ["date", "currency", "tt_buy_rate", "source"],
+      "status": "pending_verified_download",
+      "source": null,
+      "effective_date": null,
+      "retrieved_at": null,
+      "sha256": null
+    },
+    {
+      "id": "us_stock_prices_cy2025_fy2025_26",
+      "path": "reference/stock_prices/us_listed_prices_cy2025_fy2025_26.csv",
+      "description": "Historical daily USD closing/high prices for user-held US-listed stocks and ETFs covering CY 2025 (Schedule FA peak/closing) and FY 2025-26",
+      "required_columns": ["date", "ticker", "currency", "close_usd", "high_usd", "source"],
+      "status": "pending_verified_download",
+      "source": null,
+      "effective_date": null,
+      "retrieved_at": null,
+      "sha256": null
+    }
+  ]
+}

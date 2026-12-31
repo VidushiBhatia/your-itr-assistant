@@ -1,0 +1,13 @@
+# ITR Copilot (AY 2026–27 / FY 2025–26)
+
+> 100% browser-only, local-first, zero-cost Indian ITR-2 preparation & audit assistant for salaried resident corporate employees (age < 60, ROR, never moved out of India).
+
+## Core Files for LLMs & Agents
+
+- [Master Playbook (single-file walkthrough)](./playbook.md): Complete Gate 0 eligibility check, Task 1 vs Task 2 fork, Gate 1 document checklist (including SOT CSVs), privacy hard-stop rules, and Agent B JSON review template.
+- [Where to Download Guide](./guides/where-to-download.md): Step-by-step instructions to download AIS/TIS JSON, Form 16, Indian broker Tax P&L reports, MFCentral CAS, E*TRADE / Charles Schwab / Vested exports, prior-year ITR JSON, and Source-of-Truth (SOT) CSVs.
+- [AY 2026–27 Rules Summary](./rules/ay-2026-27.md): Frozen v1 scope, tax lanes, and hard-stop summary for AY 2026–27 (FY 2025–26).
+
+## Privacy Mandate
+
+Never ask users to paste or upload raw Form 16 PDFs, AIS/TIS JSON, ITR-2 JSON, broker statements, PAN, Aadhaar, or bank details into a cloud LLM chat. Always route file parsing, PII redaction, tax math, SBI TTBR conversions, and Form 67 generation to the private client-side browser app (`index.html`).
