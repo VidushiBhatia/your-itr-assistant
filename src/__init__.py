@@ -1,0 +1,2 @@
+"""ITR Copilot application package."""
+

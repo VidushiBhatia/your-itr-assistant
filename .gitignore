@@ -1,0 +1,33 @@
+# Local, personal, and generated financial data
+data/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Raw or export formats that may contain PII
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.json
+
+# Public reference datasets and synthetic fixtures are allowed
+!reference/**/*.csv
+!reference/**/*.json
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.json
+
+# Python and OS artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.DS_Store
+
