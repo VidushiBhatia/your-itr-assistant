@@ -18,8 +18,10 @@ export type ScheduleCode =
   | 'SCHEDULE_TR'
   | 'FORM_67'
   | 'SCHEDULE_AL'
+  | 'SCHEDULE_EI'
   | 'SCHEDULE_TDS1'
   | 'SCHEDULE_TDS2'
+  | 'SCHEDULE_TCS'
   | 'SCHEDULE_IT';
 
 export type ScheduleCompleteness =
@@ -105,9 +107,8 @@ export function evaluateGate2(input: Gate2Input): Gate2Evaluation {
           agentAResult.capital_gains.bfla_stcl_absorbed_inr > 0 ||
           agentAResult.capital_gains.bfla_ltcl_absorbed_inr > 0)
     );
-  const alApplicable = Boolean(
-    agentAResult?.schedule_al.applicable || toggles.total_income_above_50_lakh === 'yes'
-  );
+  const alApplicable = Boolean(agentAResult?.schedule_al.applicable);
+  const tcsApplicable = Boolean(hasUsEquity || (agentAResult && agentAResult.taxes_paid.tcs_inr > 0));
   const hasOs =
     toggles.has_bank_interest_or_dividends === 'yes' ||
     hasUsEquity ||
@@ -223,7 +224,7 @@ export function evaluateGate2(input: Gate2Input): Gate2Evaluation {
     },
     {
       code: 'SCHEDULE_AL',
-      label: 'Schedule AL (Assets & Liabilities > ₹50L)',
+      label: 'Schedule AL (Assets & Liabilities > ₹1 Cr)',
       applicable: alApplicable,
       completeness: !alApplicable
         ? 'NOT_APPLICABLE'
@@ -231,9 +232,17 @@ export function evaluateGate2(input: Gate2Input): Gate2Evaluation {
           ? 'POPULATED'
           : 'REQUIRES_INPUT',
       reason: alApplicable
-        ? 'Mandatory at cost as of 31 Mar 2026 when Total Taxable Income > ₹50 Lakh.'
-        : 'Total taxable income is ₹50 Lakh or below.',
-      rule_ref: 'ITR-2 Schedule AL',
+        ? 'Mandatory at cost as of 31 Mar 2026 when Total Taxable Income > ₹1 Crore (CBDT Notification No. 46/2026).'
+        : 'Total taxable income is ₹1 Crore or below (Surcharge still applies > ₹50 Lakh).',
+      rule_ref: 'ITR-2 Schedule AL (Notification No. 46/2026)',
+    },
+    {
+      code: 'SCHEDULE_EI',
+      label: 'Schedule EI (Exempt Income — Optional)',
+      applicable: true,
+      completeness: 'REQUIRES_INPUT',
+      reason: 'Report PPF/exempt EPF interest, agri income ≤ ₹5,000, or exempt gratuity/leave encashment if any.',
+      rule_ref: 'Sec 10',
     },
     {
       code: 'SCHEDULE_TDS1',
@@ -241,7 +250,7 @@ export function evaluateGate2(input: Gate2Input): Gate2Evaluation {
       applicable: true,
       completeness:
         agentAResult && agentAResult.taxes_paid.tds1_salary_inr > 0 ? 'POPULATED' : 'REQUIRES_INPUT',
-      reason: 'Consolidated employer TDS across Form 16s / AIS.',
+      reason: 'Consolidated employer TDS across Form 16s / AIS / Form 26AS.',
       rule_ref: 'Sec 192',
     },
     {
@@ -249,8 +258,22 @@ export function evaluateGate2(input: Gate2Input): Gate2Evaluation {
       label: 'Schedule TDS2 (Non-Salary TDS)',
       applicable: hasOs,
       completeness: !hasOs ? 'NOT_APPLICABLE' : 'POPULATED',
-      reason: hasOs ? 'Bank interest & dividend TDS credits.' : 'Not triggered.',
+      reason: hasOs ? 'Bank interest & dividend TDS credits (reconcile against Form 26AS).' : 'Not triggered.',
       rule_ref: 'Sec 194 / 194A',
+    },
+    {
+      code: 'SCHEDULE_TCS',
+      label: 'Schedule TCS (LRS / Travel / Car TCS)',
+      applicable: tcsApplicable,
+      completeness: !tcsApplicable
+        ? 'NOT_APPLICABLE'
+        : agentAResult && agentAResult.taxes_paid.tcs_inr > 0
+          ? 'POPULATED'
+          : 'REQUIRES_INPUT',
+      reason: tcsApplicable
+        ? 'Refundable TCS credits (e.g., 20% LRS remittance > ₹10L, overseas tour packages, car > ₹10L) verified via Form 26AS.'
+        : 'No US remittance or TCS activity declared.',
+      rule_ref: 'Sec 206C(1G)/(1F) — LRS > ₹10L / Car / Travel',
     },
     {
       code: 'SCHEDULE_IT',
@@ -292,7 +315,7 @@ export function evaluateGate2(input: Gate2Input): Gate2Evaluation {
     );
   }
   if (alApplicable && !agentAResult?.schedule_al.confirmed_by_user) {
-    warnings.push('Schedule AL is applicable (> ₹50 Lakh) — confirm static asset/liability items below.');
+    warnings.push('Schedule AL is applicable (> ₹1 Crore) — confirm static asset/liability items below.');
   }
   if (hasUsEquity) {
     warnings.push(

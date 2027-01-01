@@ -112,17 +112,18 @@ describe('Sec 87A rebate, marginal relief & special-rate exclusions', () => {
     expect(at1271.rebate_87a_marginal_relief_inr).toBe(0);
   });
 
-  it('excludes Sec 111A and Sec 112A special-rate CG from New Regime 87A rebate', () => {
-    const cg = computeCapitalGainsAndCfl({
+  it('excludes Sec 111A and Sec 112A special-rate CG from New Regime 87A rebate and tests total income <= ₹12L', () => {
+    // Case A: Normal ₹9.5L + STCG 111A ₹2L = TI ₹11.5L (<= ₹12L) -> normal slab tax rebated, STCG taxed
+    const cgUnder = computeCapitalGainsAndCfl({
       brokerTaxPnl: parseBrokerTaxPnlCsv(
-        `segment,stcg_111a_inr,ltcg_112a_inr\nDELIVERY,100000,225000`,
+        `segment,stcg_111a_inr,ltcg_112a_inr\nDELIVERY,200000,0`,
         'DOC-001',
         'pnl.csv'
       ),
     });
-    const out = computeRegimeTax({
+    const under12 = computeRegimeTax({
       regime: 'NEW',
-      gross_salary_inr: 1075000, // normal taxable = 10,00,000 -> slab tax = 40,000 (fully rebated)
+      gross_salary_inr: 1025000, // normal taxable = 9,50,000 -> slab tax = 35,000 (fully rebated)
       basic_plus_da_inr: 0,
       hra_exempt_10_13a_inr: 0,
       lta_10_5_inr: 0,
@@ -130,7 +131,7 @@ describe('Sec 87A rebate, marginal relief & special-rate exclusions', () => {
       schedule_os_total_inr: 0,
       savings_interest_inr: 0,
       dividend_income_inr: 0,
-      capital_gains: cg,
+      capital_gains: cgUnder,
       nps_80ccd2_inr: 0,
       deduction_80c_inr: 0,
       deduction_80ccd1b_inr: 0,
@@ -138,11 +139,44 @@ describe('Sec 87A rebate, marginal relief & special-rate exclusions', () => {
       deduction_80g_inr: 0,
       total_taxes_paid_inr: 0,
     });
-    expect(out.normal_slab_tax_inr).toBe(40000);
-    expect(out.rebate_87a_inr).toBe(40000); // ONLY normal slab tax rebated
-    expect(out.tax_stcg_111a_inr).toBe(20000); // 100k * 20%
-    expect(out.tax_ltcg_112a_inr).toBe(12500); // (225k - 125k) * 12.5%
-    expect(out.tax_after_rebate_inr).toBe(32500);
+    expect(under12.total_taxable_income_inr).toBe(1150000);
+    expect(under12.normal_slab_tax_inr).toBe(35000);
+    expect(under12.rebate_87a_inr).toBe(35000); // ONLY normal slab tax rebated
+    expect(under12.tax_stcg_111a_inr).toBe(40000); // 200k * 20%
+    expect(under12.tax_after_rebate_inr).toBe(40000);
+
+    // Case B: Normal ₹10L + STCG 111A ₹3L = TI ₹13L (> ₹12L) -> ZERO 87A rebate per Finance Act, 2025
+    const cgOver = computeCapitalGainsAndCfl({
+      brokerTaxPnl: parseBrokerTaxPnlCsv(
+        `segment,stcg_111a_inr,ltcg_112a_inr\nDELIVERY,300000,0`,
+        'DOC-002',
+        'pnl_over.csv'
+      ),
+    });
+    const over12 = computeRegimeTax({
+      regime: 'NEW',
+      gross_salary_inr: 1075000, // normal taxable = 10,00,000 -> slab tax = 40,000
+      basic_plus_da_inr: 0,
+      hra_exempt_10_13a_inr: 0,
+      lta_10_5_inr: 0,
+      professional_tax_inr: 0,
+      schedule_os_total_inr: 0,
+      savings_interest_inr: 0,
+      dividend_income_inr: 0,
+      capital_gains: cgOver,
+      nps_80ccd2_inr: 0,
+      deduction_80c_inr: 0,
+      deduction_80ccd1b_inr: 0,
+      deduction_80d_inr: 0,
+      deduction_80g_inr: 0,
+      total_taxes_paid_inr: 0,
+    });
+    expect(over12.total_taxable_income_inr).toBe(1300000);
+    expect(over12.normal_slab_tax_inr).toBe(40000);
+    expect(over12.rebate_87a_inr).toBe(0);
+    expect(over12.rebate_87a_marginal_relief_inr).toBe(0);
+    expect(over12.tax_stcg_111a_inr).toBe(60000);
+    expect(over12.tax_after_rebate_inr).toBe(100000);
   });
 
   it('applies Old Regime 87A rebate up to ₹5L and excludes 112A (Sec 112A(6))', () => {
@@ -230,6 +264,16 @@ describe('Simple HRA (Sec 10(13A)), 80CCD(2), 80C & 80TTA caps', () => {
     expect(fallback.used_form16_fallback).toBe(true);
     expect(fallback.exempt_hra_inr).toBe(180000);
     expect(fallback.landlord_pan_required).toBe(false);
+    expect(fallback.sec_194ib_rent_tds_alert).toBe(false);
+
+    const exact6l = computeSimpleHra({
+      basic_plus_da_inr: 1000000,
+      hra_received_inr: 400000,
+      rent_paid_inr: 600000,
+      is_metro: false,
+    });
+    expect(exact6l.sec_194ib_rent_tds_alert).toBe(false);
+    expect(nonMetro.sec_194ib_rent_tds_alert).toBe(true); // ₹6.5L > ₹6L
   });
 
   it('caps 80CCD(2) at 14% (New) vs 10% (Old), 80C at ₹1.5L, and 80TTA on savings only', () => {
@@ -474,23 +518,55 @@ describe('Surcharge (> ₹50L), marginal relief, caps & Schedule AL', () => {
     expect(out.surcharge_marginal_relief_inr).toBeGreaterThan(0);
   });
 
-  it('triggers Schedule AL strictly above ₹50L and prompts when unconfirmed', () => {
+  it('caps surcharge at 15% on Sec 112 LTCG (incl. US > 24m) while foreign STCG (slab) has no 15% cap', () => {
+    const cg = computeCapitalGainsAndCfl({
+      usEquityStcgSlabInr: 1000000, // foreign STCG <= 24m (slab rate, NO 15% cap)
+      usEquityLtcg112Inr: 2000000, // foreign LTCG > 24m (Sec 112, 15% cap)
+    });
+    const outNew = computeRegimeTax({
+      regime: 'NEW',
+      gross_salary_inr: 52075000,
+      basic_plus_da_inr: 0,
+      hra_exempt_10_13a_inr: 0,
+      lta_10_5_inr: 0,
+      professional_tax_inr: 0,
+      schedule_os_total_inr: 0,
+      savings_interest_inr: 0,
+      dividend_income_inr: 0,
+      capital_gains: cg,
+      nps_80ccd2_inr: 0,
+      deduction_80c_inr: 0,
+      deduction_80ccd1b_inr: 0,
+      deduction_80d_inr: 0,
+      deduction_80g_inr: 0,
+      total_taxes_paid_inr: 0,
+    });
+    // normalTaxable includes 10L foreign STCG -> taxed at 25% surcharge (New Regime cap)
+    expect(outNew.surcharge_rate_normal).toBe(0.25);
+    expect(outNew.surcharge_rate_special).toBe(0.15);
+    expect(outNew.tax_ltcg_112_inr).toBe(250000); // 20L * 12.5%
+    expect(outNew.surcharge_gross_inr).toBe(
+      Math.round((outNew.normal_slab_tax_inr * 0.25 + outNew.tax_ltcg_112_inr * 0.15) * 100) / 100
+    );
+  });
+
+  it('triggers Schedule AL strictly above ₹1 Crore (decoupled from ₹50L surcharge) and prompts when unconfirmed', () => {
     const baseAl = {
       ...createEmptyScheduleALInput(),
       bank_deposits_inr: 1500000,
       shares_and_securities_cost_inr: 2500000,
       liabilities_inr: 500000,
     };
-    const below = computeScheduleAL(baseAl, 5000000);
-    expect(below.applicable).toBe(false);
-    expect(below.missing_prompts).toHaveLength(0);
+    expect(computeScheduleAL(baseAl, 5000000).applicable).toBe(false);
+    expect(computeScheduleAL(baseAl, 7500000).applicable).toBe(false);
+    expect(computeScheduleAL(baseAl, 10000000).applicable).toBe(false);
 
-    const above = computeScheduleAL(baseAl, 5000010);
+    const above = computeScheduleAL(baseAl, 10000010);
     expect(above.applicable).toBe(true);
     expect(above.net_assets_inr).toBe(3500000);
     expect(above.missing_prompts.length).toBeGreaterThan(0);
 
-    const confirmed = computeScheduleAL({ ...baseAl, confirmed_by_user: true }, 5000010);
+    const confirmed = computeScheduleAL({ ...baseAl, confirmed_by_user: true }, 10000010);
     expect(confirmed.missing_prompts).toHaveLength(0);
   });
 });

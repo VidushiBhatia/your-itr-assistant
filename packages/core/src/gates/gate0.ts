@@ -80,7 +80,7 @@ export const GATE_0_QUESTIONS: readonly Gate0Question[] = [
     question:
       'Is this for FY 2025–26 (AY 2026–27), and are you filing either on time (original return) or revising a timely return on or before 31 Dec 2026?',
     helperText:
-      'Belated returns u/s 139(4), updated returns (ITR-U), defective notices, and rectifications are not supported.',
+      'v1 supports fee-free revised returns u/s 139(5) filed on or before 31 Dec 2026. Budget 2026 extended the statutory window to 31 Mar 2027 with a Sec 234I fee (₹1,000 / ₹5,000) — refer Jan–Mar 2027 revisions to a CA. Belated returns u/s 139(4), ITR-U, defective notices, and rectifications are not supported.',
     eligibleAnswer: 'yes',
     hardStopReason:
       'Only AY 2026–27 timely original returns u/s 139(1) or revised returns u/s 139(5) filed on or before 31 Dec 2026 are supported. Please consult a CA.',
@@ -152,10 +152,10 @@ export const GATE_0_QUESTIONS: readonly Gate0Question[] = [
     order: 10,
     title: 'Excluded Assets & Special Income',
     question:
-      'Did you have any of these in FY 2025–26: unlisted shares or private-startup ESOPs, SGBs, bonds/NCDs, REITs/InvITs, intraday trading, F&O, crypto/VDAs, sale of real estate or physical gold, lottery/gaming winnings, or agricultural income above ₹5,000?',
+      'Did you have any of these in FY 2025–26: unlisted shares or private-startup ESOPs, share buybacks (Sec 2(22)(f)), SGBs, bonds/NCDs, REITs/InvITs, intraday trading, F&O, crypto/VDAs, sale of real estate or physical gold, lottery/gaming winnings, or agricultural income above ₹5,000?',
     eligibleAnswer: 'no',
     hardStopReason:
-      'One or more excluded asset classes or special income streams (unlisted ESOPs, SGBs, bonds/NCDs, REITs/InvITs, intraday/F&O, crypto/VDAs, real estate/gold capital gains, gaming winnings, or agri income > ₹5,000) are outside v1 scope. Please consult a CA.',
+      'One or more excluded asset classes or special income streams (unlisted ESOPs, share buybacks u/s 2(22)(f), SGBs, bonds/NCDs, REITs/InvITs, intraday/F&O, crypto/VDAs, real estate/gold capital gains, gaming winnings, or agri income > ₹5,000) are outside v1 scope. Please consult a CA.',
     scopeRef: 'docs/SCOPE.md §3.10 & §5',
   },
 ];

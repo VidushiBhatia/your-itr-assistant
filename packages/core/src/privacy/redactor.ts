@@ -47,6 +47,12 @@ const KEY_CATEGORY_MAP = new Map<string, string>([
   ['employername', 'EMPLOYER'],
   ['landlordpan', 'LANDLORD_PAN'],
   ['landlordaddress', 'LANDLORD_ADDRESS'],
+  ['landlordname', 'LANDLORD_NAME'],
+  ['policynumber', 'POLICY_NUMBER'],
+  ['insurername', 'INSURER_NAME'],
+  ['doneepan', 'DONEE_PAN'],
+  ['arn', 'ARN'],
+  ['form10bearn', 'ARN'],
   ['brokeraccountid', 'BROKER_ACCOUNT'],
   ['brokeraccountnumber', 'BROKER_ACCOUNT'],
 ]);

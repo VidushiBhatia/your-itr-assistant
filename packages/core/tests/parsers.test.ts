@@ -226,4 +226,22 @@ F202,Short Duration Fund,DEBT,8500,0,1200,0
     expect(merged.tds_inr).toBe(120);
     expect(merged.row_count).toBe(2);
   });
+
+  it('flags share buyback segment as out-of-scope in Broker Tax P&L and routes non-debt Gold/Intl MF to Sec 112 bucket', () => {
+    const buyback = parseBrokerTaxPnlCsv(
+      `segment,stcg_111a_inr,ltcg_112a_inr,sell_value_inr\nDELIVERY,10000,0,50000\nBUYBACK,0,0,25000`,
+      'DOC-014',
+      'buyback_pnl.csv'
+    );
+    expect(buyback.out_of_scope_segments).toEqual([{ segment: 'BUYBACK', amount_inr: 25000 }]);
+
+    const nonDebtMf = parseMfCentralCsvOrJson(
+      `folio,scheme,fund_type,stcg_inr,ltcg_inr\nF303,Gold FoF,GOLD,0,35000\nF404,US Tech FoF,INTERNATIONAL,12000,18000`,
+      'DOC-015',
+      'gold_intl.csv'
+    );
+    expect(nonDebtMf.equity_ltcg_112a_inr).toBe(0);
+    expect(nonDebtMf.debt_other_ltcg_inr).toBe(53000);
+    expect(nonDebtMf.debt_other_stcg_inr).toBe(12000);
+  });
 });

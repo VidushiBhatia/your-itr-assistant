@@ -53,7 +53,7 @@ your-itr-assistant/
 - **Four primary tabs:**
   1. **Eligibility & Intake (Gate 0 & Gate 1):** Pass/fail Gate 0 checklist (including no `Schedule HP`, no foreign bank accounts, `USD`/US-only check), negative declarations, drag-and-drop local file inbox, built-in "Where to download" guidance, generic Tax P&L CSV column mapper, and Demo Mode.
   2. **Scope & Rules (Gate 2):** Locks `ay_2026_27`, applicable schedules, `Form 67` generation eligibility, regime settings, and input/rule hashes.
-  3. **Audit & Dossier (Gate 3):** Runs Agent A, offline Agent B, and Agent C; displays cross-source discrepancy findings (`AIS`/`TIS` vs Form 16 vs Tax P&L vs `MFCentral` vs US brokers), Old vs New regime comparison, `Schedule CFL`, ready-to-file **`Form 67` card**, `Schedule AL` (if `> ₹50L`), and 1-click A4 Print/Save-as-PDF reports.
+  3. **Audit & Dossier (Gate 3):** Runs Agent A, offline Agent B, and Agent C; displays cross-source discrepancy findings (`AIS`/`TIS` vs Form 16 vs Tax P&L vs `MFCentral` vs US brokers), Old vs New regime comparison, `Schedule CFL`, `Schedule TCS`/`EI`, ready-to-file **`Form 67` card**, `Schedule AL` (if `> ₹1 Cr`), and 1-click A4 Print/Save-as-PDF reports.
   4. **Free AI Helper:** Visual side-by-side PII redaction preview, 1-click **Copy Redacted Prompt** buttons (missing-doc guide, Agent B sanity check, plain-English Red/Yellow/AIS-discrepancy explainer), **Paste LLM Reply** box for Agent C reconciliation, and quick links to free ChatGPT / Gemini / Claude.
 
 ---
@@ -79,7 +79,7 @@ Core schema areas covering all frozen v1 lanes in [SCOPE.md](SCOPE.md):
 - US-listed RSUs/ESPPs/equities (`E*TRADE`, `Charles Schwab`, `Vested`), **`USD → INR` SBI TTBR** conversions, `Schedule FA` (`CY 2025` **Table A2/A3 only**), `Schedule FSI`, and `Schedule TR`
 - **`Form67Payload`** (ready-to-file India–US DTAA fields, USD & INR income/tax withheld, FTC cap, supporting `Doc ID`s)
 - **`CrossSourceDiscrepancy`** (normalized side-by-side mismatches across `AIS`/`TIS`, Form 16, Broker Tax P&L, `MFCentral`, US broker statements, and draft ITR-2 JSON, with Red/Yellow severity and resolution action)
-- Old vs New regime comparison, `> ₹50L` Surcharge breakdown, and computed `Schedule AL`
+- Old vs New regime comparison, `> ₹50L` Surcharge breakdown, and computed `Schedule AL` (`> ₹1 Cr`)
 - TDS (`TDS1`/`TDS2`), advance/self-assessment tax (`IT`), and ITR-2 schedule mappings
 
 ---

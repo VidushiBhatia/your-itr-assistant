@@ -8,9 +8,9 @@
   1. **Guided Free LLM Playbook (`public/playbook.md` / `llms.txt` / `SKILL.md`):** Give one static link (or click **Copy Playbook**) to free **ChatGPT**, **Gemini**, **Claude**, or a personal AI agent to walk through Gate 0 eligibility and document checklists safely.
   2. **Private Browser Verifier & PDF Weblink:** Drop your AIS/TIS JSON, Form 16, broker Tax P&L, `MFCentral`, US brokerage exports, and SOT CSVs straight into the browser (`connect-src 'none'` on production builds — zero data leaves your device). Includes a **Free AI Helper** tab that visibly strips all PII before letting you copy optional second-opinion prompts to a free LLM.
 
-## Phase 3 Complete — Ready for Phase 4 (Rule Freeze & Deterministic Tax Engine)
+## Phase 4 Complete — Ready for Phase 5 (US Equity, `Schedule FA` & `Form 67`)
 
-The frozen v1 specifications, TypeScript/Vite static GitHub Pages monorepo, strict production CSP, client-side PII redactor + leak-check scanner, SOT CSV parsers (`USD SBI TTBR` & `US Stock Prices`), interactive **Gate 0 Entry Gate** (local profile cache + stale-profile warning and SHA-256 sign-off), **Gate 1 Document Checklist & Local Dropzone** (9 Yes/No toggles, Negative Declarations, SOT validation, raw tradebook hard-stop, Master Document Index `DOC-001`…), **Phase 3 Local Parsers & Cross-Source Discrepancy Engine** (`AIS`, `Form 16`, bank interest & quarterly dividends, broker Tax P&L + column mapper, `MFCentral`, `Schedule CFL`, Red/Yellow/Green/Hard-Stop matrix + Demo Pack), **Public FAQs** (`public/guides/faq.md`), static LLM-readable playbook layer, and CI/GitHub Pages workflows are in place. See [docs/PLAN.md](docs/PLAN.md) for the **9-phase roadmap (Phase 0 – Phase 8)**.
+The frozen v1 specifications, TypeScript/Vite static GitHub Pages monorepo, strict production CSP, client-side PII redactor + leak-check scanner, SOT CSV parsers (`USD SBI TTBR` & `US Stock Prices`), interactive **Gate 0 Entry Gate** (local profile cache + stale-profile warning and SHA-256 sign-off), **Gate 1 Document Checklist & Local Dropzone** (9 Yes/No toggles, Negative Declarations, SOT validation, raw tradebook hard-stop, Master Document Index `DOC-001`…), **Phase 3 Local Parsers & Cross-Source Discrepancy Engine** (`AIS`, `Form 16`, bank interest & quarterly dividends, broker Tax P&L + column mapper, `MFCentral`, `Schedule CFL`, Red/Yellow/Green/Hard-Stop matrix + Demo Pack), **Phase 4 Rule Freeze & Deterministic Tax Engine** (`Gate 2` rule freeze, `Agent A` Old vs New regime comparison, simple HRA `10(13A)`, `80CCD(2)`, `> ₹50L` surcharge & marginal relief, `Schedule AL` `> ₹1 Cr`, `Schedule TCS`/`EI`), **Public FAQs** (`public/guides/faq.md`), static LLM-readable playbook layer, and CI/GitHub Pages workflows are in place. See [docs/PLAN.md](docs/PLAN.md) for the **9-phase roadmap (Phase 0 – Phase 8)**.
 
 ## Two Ways to Use This Tool (Tasks)
 
@@ -22,16 +22,16 @@ The frozen v1 specifications, TypeScript/Vite static GitHub Pages monorepo, stri
 Read the full contract in [docs/SCOPE.md](docs/SCOPE.md).
 
 - **Eligible filers:** Individual, age `< 60`, Resident & Ordinarily Resident (ROR, never moved out of India), salaried at listed companies or Indian subsidiaries of listed MNCs (single employer or job switch).
-- **Filing window:** Timely original return u/s `139(1)` or revised return u/s `139(5)` filed on or before `31 Dec 2026`.
+- **Filing window:** Timely original return u/s `139(1)` or **fee-free** revised return u/s `139(5)` filed on or before `31 Dec 2026` *(Budget 2026 extended statutory `139(5)` to `31 Mar 2027` with a `Sec 234I` fee — paid Jan–Mar 2027 revisions are referred to a CA in v1)*.
 - **In-scope lanes:**
   - **Old vs New Tax Regime** automatic side-by-side comparison (Old Regime: **simple HRA `10(13A)`** + standard Form 16 deductions only)
   - **Salary (`Schedule S`)** — Form 16, multiple employers, Sec `17(2)` US RSU/ESPP perquisites, Corporate NPS u/s `80CCD(2)`
-  - **Cross-source discrepancy checks** — `AIS`/`TIS` vs Form 16 vs broker Tax P&L vs **`MFCentral`** vs US brokers vs draft ITR-2 JSON
+  - **Cross-source discrepancy checks** — `AIS`/`TIS` & **`Form 26AS`** vs Form 16 vs broker Tax P&L vs **`MFCentral`** vs US brokers vs draft ITR-2 JSON
   - **Other Sources (`Schedule OS`)** — savings/FD/RD interest, Indian & US dividends
   - **Indian Investments (`Schedule CG`, `112A`, `CFL`)** — listed equities (delivery only) & mutual funds strictly from **broker-generated Tax P&L reports** and `MFCentral` / CAMS / KFintech, plus **`Schedule CFL`** loss carry-forward
-  - **US-Listed Foreign Equity (`USD` only)** — locked to **`E*TRADE`**, **`Charles Schwab`**, and **`Vested`** (`Schedule FA` **CY 2025** Table A2/A3, `FSI`, `TR`, **ready-to-file `Form 67` generation**, backed by SOT `USD SBI TTBR` & `US Stock Prices` CSVs)
-  - **High-Income (`> ₹50 Lakh`)** — full Surcharge (marginal relief & caps) + computed `Schedule AL`
-- **Hard stops (refer to a CA):** Age ≥ 60, NRI/RNOR, business/freelance/ITR-3/4, company directors/partners, **`Schedule HP`** (rental/let-out & home-loan `24(b)`), unlisted shares / **unlisted ESOPs**, **SGBs, bonds/NCDs, REITs/InvITs**, **physical gold / real estate CG**, intraday/F&O/crypto, raw tradebooks without broker Tax P&L, **foreign bank accounts** (`Table A1`), **`401(k)`/`IRA`**, non-US stocks/currencies, foreign brokers outside E\*TRADE/Schwab/Vested, belated/ITR-U returns, and direct portal submission.
+  - **US-Listed Foreign Equity (`USD` only)** — locked to **`E*TRADE`**, **`Charles Schwab`**, and **`Vested`** (`24m` LTCG `12.5%` `Sec 112`, no `₹1.25L` exemption; `Schedule FA` **CY 2025** Table A2/A3, `FSI`, `TR`, **ready-to-file `Form 67` generation** with **25% DTAA cap**, backed by SOT `USD SBI TTBR` & `US Stock Prices` CSVs)
+  - **High-Income & Taxes Paid** — full **Surcharge (`> ₹50 Lakh`)** (marginal relief & `15%` cap on `111A`/`112`/`112A` & dividends, not foreign STCG), computed **`Schedule AL` (`> ₹1 Crore`)**, **`Schedule TCS`**, and **`Schedule EI`**
+- **Hard stops (refer to a CA):** Age ≥ 60, NRI/RNOR, business/freelance/ITR-3/4, company directors/partners, **`Schedule HP`** (rental/let-out & home-loan `24(b)`), unlisted shares / **unlisted ESOPs**, **share buybacks (`Sec 2(22)(f)`)**, **SGBs, bonds/NCDs, REITs/InvITs**, **physical gold / real estate CG**, intraday/F&O/crypto, raw tradebooks without broker Tax P&L, complex `Rule 3B` retiral accretion (`> ₹7.5L/yr`), **foreign bank accounts** (`Table A1`), **`401(k)`/`IRA`**, non-US stocks/currencies, foreign brokers outside E\*TRADE/Schwab/Vested, belated/ITR-U/paid Jan–Mar 2027 revised returns (`Sec 234I`), and direct portal submission.
 
 ## Contributor Quickstart
 

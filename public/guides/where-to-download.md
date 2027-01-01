@@ -2,10 +2,10 @@
 
 Keep all downloaded files strictly on your local computer. **Never upload them to cloud AI chats.** Use them only inside the private ITR Copilot browser verifier.
 
-## 1. AIS & TIS JSON (Income Tax Portal)
+## 1. AIS, TIS JSON & Form 26AS (Income Tax Portal)
 1. Log in to `incometax.gov.in` (never share your login/OTP with any tool).
-2. Go to **AIS** → open **Annual Information Statement (AIS)** and **Taxpayer Information Summary (TIS)**.
-3. Download the **JSON** (and optional PDF for human review) for **FY 2025–26 (AY 2026–27)**.
+2. Go to **AIS** → open **Annual Information Statement (AIS)** and **Taxpayer Information Summary (TIS)** → download **JSON** for **FY 2025–26 (AY 2026–27)**.
+3. Go to **e-File → Income Tax Returns → View Form 26AS** (redirects to TRACES) → download **AY 2026–27** Annual Tax Statement to verify TDS section codes (`192`/`194`/`194A`), **TCS credits (`Schedule TCS`)**, and challans.
 
 ## 2. Form 16 (Part A & Part B)
 - Download from **every** employer you worked for during `1 Apr 2025 – 31 Mar 2026` (job switch = multiple Form 16s).

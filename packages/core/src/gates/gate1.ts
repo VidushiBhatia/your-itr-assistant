@@ -115,10 +115,11 @@ export const GATE_1_TOGGLES: readonly Gate1ToggleMeta[] = [
   {
     id: 'total_income_above_50_lakh',
     order: 9,
-    title: 'Total Income Above ₹50 Lakh (Surcharge & Schedule AL)',
-    question: 'Is your total FY 2025–26 income expected to exceed ₹50 Lakh (triggers Surcharge & Schedule AL)?',
+    title: 'Total Income Above ₹50 Lakh (Surcharge; Schedule AL > ₹1 Cr)',
+    question:
+      'Is your total FY 2025–26 income expected to exceed ₹50 Lakh (triggers Surcharge; Schedule AL triggers above ₹1 Crore)?',
     negativeDeclarationText:
-      'I expect my total taxable income for FY 2025–26 to be ₹50 Lakh or below (Schedule AL not applicable).',
+      'I expect my total taxable income for FY 2025–26 to be ₹50 Lakh or below (neither Surcharge nor Schedule AL applies).',
   },
 ];
 
@@ -178,6 +179,7 @@ export function createDemoGate1Selection(): Gate1StreamSelection {
 export const DocumentCategorySchema = z.enum([
   'AIS_JSON',
   'TIS_JSON',
+  'FORM_26AS',
   'FORM_16',
   'BANK_INTEREST_DIVIDEND',
   'HRA_RENT_SUMMARY',
@@ -198,6 +200,7 @@ export type DocumentCategory = z.infer<typeof DocumentCategorySchema>;
 export const DOCUMENT_CATEGORY_LABELS: Record<DocumentCategory, string> = {
   AIS_JSON: 'AIS JSON (Annual Information Statement)',
   TIS_JSON: 'TIS JSON (Taxpayer Information Summary)',
+  FORM_26AS: 'Form 26AS (Annual Tax Statement — TDS/TCS)',
   FORM_16: 'Form 16 (Part A & B)',
   BANK_INTEREST_DIVIDEND: 'Bank Interest & Indian Dividend Statement',
   HRA_RENT_SUMMARY: 'HRA / Rent Receipts Summary',
@@ -219,6 +222,8 @@ export const DOCUMENT_DOWNLOAD_GUIDES: Record<DocumentCategory, string> = {
     'Log in to incometax.gov.in → AIS → Annual Information Statement (FY 2025–26 / AY 2026–27) → Download JSON.',
   TIS_JSON:
     'Log in to incometax.gov.in → AIS → Taxpayer Information Summary (FY 2025–26) → Download JSON.',
+  FORM_26AS:
+    'Log in to incometax.gov.in → e-File → Income Tax Returns → View Form 26AS (redirects to TRACES) → Download AY 2026–27 statement for TDS/TCS & challan verification.',
   FORM_16:
     'Download Form 16 (Part A & Part B) from your employer payroll portal for FY 2025–26. If you switched jobs, collect one from every employer.',
   BANK_INTEREST_DIVIDEND:
@@ -438,6 +443,9 @@ export function classifyLocalFile(input: {
         sotValidation = validateStockPricesContent(input.textContent);
         if (!sotValidation.valid) warnings.push(`SOT CSV validation failed: ${sotValidation.error}`);
       }
+    } else if (/26as|form_26as|form-26as/.test(lowerName)) {
+      category = 'FORM_26AS';
+      confidence = 'parsed_high';
     } else if (/form16|form_16|form-16|traces/.test(lowerName)) {
       category = 'FORM_16';
       confidence = 'parsed_high';
@@ -611,6 +619,7 @@ export function evaluateGate1(input: {
   const checklist: ChecklistItem[] = [
     makeItem('AIS_JSON', true, 1),
     makeItem('FORM_16', true, toggles.has_multiple_employers === 'yes' ? 2 : 1),
+    makeItem('FORM_26AS', false, 1),
     makeItem('TIS_JSON', false, 1),
   ];
 

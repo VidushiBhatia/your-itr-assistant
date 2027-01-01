@@ -25,7 +25,7 @@ Questions requiring **Yes**:
 1. Are you filing your own personal tax return (not an HUF, trust, estate, or on behalf of a deceased person)?
 2. Were you **under age 60** for the entire financial year (`1 Apr 2025 – 31 Mar 2026`)?
 3. Have you always lived in India as an Indian resident (**never an NRI/RNOR and never earned foreign salary**)?
-4. Is this for **FY 2025–26 (AY 2026–27)**, and are you filing either on time (original return u/s `139(1)`) or revising a timely return on or before **`31 Dec 2026`** (u/s `139(5)`)? *(Note: opting into Old Tax Regime requires the original return to be filed timely u/s `139(1)`.)*
+4. Is this for **FY 2025–26 (AY 2026–27)**, and are you filing either on time (original return u/s `139(1)`) or a **fee-free** revised return on or before **`31 Dec 2026`** (u/s `139(5)`)? *(Note: opting into Old Tax Regime requires the original return to be filed timely u/s `139(1)`. Budget 2026 extended statutory `139(5)` to `31 Mar 2027` with a `Sec 234I` fee — refer Jan–Mar 2027 revisions to a CA.)*
 5. Is your earned job income strictly **salary from one or more listed companies or Indian subsidiaries of listed MNCs** (zero freelancing, consulting, or business income)?
 
 Questions requiring **No**:
@@ -33,7 +33,7 @@ Questions requiring **No**:
 7. Do you have **rental income from a house/flat**, or do you want to claim **home-loan interest (`Schedule HP` / Sec `24(b)`)**? *(Simple HRA tax saving for paying rent under Old Regime IS supported.)*
 8. Do you have any **standalone foreign bank account (`Table A1`)**, **foreign pension (`401(k)`/`IRA`)**, foreign property, or **stocks/ETFs outside the US (non-`USD` currencies)**?
 9. Do you hold US stocks, ETFs, RSUs, or ESPPs on any platform **other than `E*TRADE`, `Charles Schwab`, or `Vested`**? *(Answer No if you have no US stocks or only use those three platforms in `USD`.)*
-10. Did you have any of these in FY 2025–26: unlisted shares or **private-startup ESOPs**, **SGBs**, **bonds/NCDs**, **REITs/InvITs**, intraday trading, F&O, crypto/VDAs, sale of real estate or physical gold, lottery/gaming winnings, or agricultural income `> ₹5,000`?
+10. Did you have any of these in FY 2025–26: unlisted shares or **private-startup ESOPs**, **share buybacks (`Sec 2(22)(f)`)**, **SGBs**, **bonds/NCDs**, **REITs/InvITs**, intraday trading, F&O, crypto/VDAs, sale of real estate or physical gold, lottery/gaming winnings, or agricultural income `> ₹5,000`?
 
 For common user questions about why a rule or exclusion exists, see `guides/faq.md`.
 
@@ -43,7 +43,7 @@ For common user questions about why a rule or exclusion exists, see `guides/faq.
 
 Ask the user which task they need:
 
-- **Task 1 — Create an ITR-2 Preview Document (Filing Dossier):** Build a copy-ready schedule-by-schedule ITR-2 preview from source documents (with Old vs New comparison, cross-source discrepancy checks, `Schedule CFL`, `Schedule AL` if `> ₹50L`, and ready-to-file `Form 67` if applicable). Users also get the option to validate Task 1 output using Task 2.
+- **Task 1 — Create an ITR-2 Preview Document (Filing Dossier):** Build a copy-ready schedule-by-schedule ITR-2 preview from source documents (with Old vs New comparison, cross-source discrepancy checks, `Schedule CFL`, `Schedule AL` if `> ₹1 Cr`, `Schedule TCS`/`EI`, and ready-to-file `Form 67` if applicable). Users also get the option to validate Task 1 output using Task 2.
 - **Task 2 — Review / Audit an ITR Preview:** Reconcile an existing draft/preview against source documents and `ay_2026_27` rules for a Red/Yellow/Green Audit Report. *(Exact accepted Task 2 input formats are being finalized before Task 2 parser release.)*
 
 ---
@@ -53,7 +53,7 @@ Ask the user which task they need:
 Ask simple Yes/No questions for each active stream (every "No" becomes a **Negative Declaration**):
 
 1. **Always required:**
-   - `AIS` & `TIS` JSON exports from the Income Tax Portal
+   - `AIS` & `TIS` JSON exports from the Income Tax Portal (plus optional **`Form 26AS`** to verify TDS section codes, **`Schedule TCS`** credits, and challans)
    - `Form 16` (Part A & B) from **every** employer in FY 2025–26 (job switch = all employers)
    - Bank savings & FD/RD interest + Indian dividend statements
 2. **If renting & evaluating Old Regime:** Rent paid, metro/non-metro status, and Form 16 HRA (`10(13A)`) details.
@@ -66,7 +66,7 @@ Ask simple Yes/No questions for each active stream (every "No" becomes a **Negat
    - Platform statements from **`E*TRADE`**, **`Charles Schwab`**, or **`Vested`** (including 1042-S / dividend withholding proof for `Form 67`)
    - **Source-of-Truth (SOT) CSV #1:** `USD SBI TTBR CSV` covering Dec 2024 – Mar 2026 (Rule 115 FX conversion)
    - **Source-of-Truth (SOT) CSV #2:** `US Stock/ETF Historical Prices CSV` covering `CY 2025` / `FY 2025–26` (`Schedule FA` initial, peak, and closing USD prices)
-7. **If Total Income exceeds `₹50 Lakh`:** Cost values of static assets/liabilities as of `31 Mar 2026` for `Schedule AL`.
+7. **If Total Income exceeds `₹1 Crore`:** Cost values of static assets/liabilities as of `31 Mar 2026` for `Schedule AL`. *(Surcharge still triggers above `₹50 Lakh`.)*
 
 Refer to `guides/where-to-download.md` for step-by-step download instructions.
 

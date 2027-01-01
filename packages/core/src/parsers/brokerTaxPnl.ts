@@ -33,7 +33,7 @@ export interface ParsedBrokerTaxPnl {
 }
 
 const OUT_OF_SCOPE_SEGMENT_REGEX =
-  /intraday|speculative|f&o|fno|futures|options|derivative|currency|commodity|vda|crypto/i;
+  /intraday|speculative|f&o|fno|futures|options|derivative|currency|commodity|vda|crypto|buyback|buy[-_ ]?back/i;
 
 function findHeader(headers: string[], candidates: string[]): string | undefined {
   for (const candidate of candidates) {

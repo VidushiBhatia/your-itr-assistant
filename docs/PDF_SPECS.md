@@ -14,15 +14,16 @@ Required sections:
 4. **Legal scope, required schedules, form checklist (`Form 67`, etc.) & guardrails**
 5. **Cross-source discrepancy matrix** (`AIS`/`TIS` vs Form 16 vs Broker Tax P&L vs `MFCentral` vs `E*TRADE`/`Schwab`/`Vested`, showing deltas, Red/Yellow severity, and AIS feedback actions)
 6. **One filled Schedule Card per applicable schedule**, including:
-   - `Schedule S` (single / multiple employers reconciled + simple HRA `10(13A)`)
+   - `Schedule S` (single / multiple employers reconciled + simple HRA `10(13A)` + `Sec 194-IB` rent TDS check)
    - `Schedule OS` (interest + quarterly dividend breakup + US dividends)
-   - `Schedule CG` & `Schedule 112A` (sourced strictly from broker Tax P&L & `MFCentral` / US broker statements)
+   - `Schedule CG` (incl. **Table F 5-bucket quarterly CG split** for `Sec 234C`) & `Schedule 112A` (sourced strictly from broker Tax P&L & `MFCentral` / US broker statements; pre-/post-`31 Jan 2018` ISIN vs consolidated rule)
    - `CYLA`, `BFLA` & **`Schedule CFL`** (brought-forward & carried-forward capital losses with AY expiry)
-   - `Schedule FA` (**CY 2025** Table A2/A3 for `E*TRADE`, `Charles Schwab`, `Vested`), `Schedule FSI`, `Schedule TR`
-   - `Schedule VI-A` (regime-aware deductions)
-   - `Schedule AL` (computed at cost as of `31 Mar 2026`, when Total Income `> ₹50 Lakh`)
-   - `Schedule TDS1`, `TDS2`, `IT`
-7. **Ready-to-file `Form 67` card** (when US Foreign Tax Credit applies): country `United States`, India–US DTAA article, income nature, `USD` & `INR` income, Rule 115 SBI TTBR date & rate, `USD` & `INR` US tax withheld, Indian tax attributable, eligible FTC (lower of the two), supporting `Doc ID`s, and step-by-step e-Filing portal instructions
+   - `Schedule FA` (**CY 2025** Table A2 custodial cash/sweeps & Table A3 lot-level equities with per-lot TTBR dates for `E*TRADE`, `Charles Schwab`, `Vested`), `Schedule FSI`, `Schedule TR`
+   - `Schedule VI-A` (regime-aware deductions + granular Old Regime identifiers: `80C`/`80D` policy numbers, `80G` PAN/ARN, HRA landlord details)
+   - `Schedule EI` (optional exempt income: PPF/exempt EPF interest, agri `≤ ₹5,000`, gratuity/leave encashment)
+   - `Schedule AL` (computed at cost as of `31 Mar 2026`, when Total Taxable Income **`> ₹1 Crore`**)
+   - `Schedule TDS1`, `TDS2`, **`TCS`** (LRS/car/travel, reconciled vs `Form 26AS`), `IT`, and 7th-proviso `139(1)` high-value flags (both regimes)
+7. **Ready-to-file `Form 67` card** (when US Foreign Tax Credit applies): country `United States`, India–US DTAA article (`Article 10(2)(b)`), income nature, `USD` & `INR` income, Rule 115 SBI TTBR date & rate, `USD` & `INR` US tax withheld, **25% treaty cap & W-8BEN expiry warning**, Indian tax attributable, eligible FTC (`min(US tax withheld, 25% treaty cap, Indian tax attributable)`), supporting `Doc ID`s, `Rule 128(9)` `31 Mar 2027` deadline note, and step-by-step pre-ITR e-Filing portal instructions
 8. **`USD → INR` SBI TTBR exchange-rate audit log** (transaction date, Rule 115 SBI TTBR date, rate, INR conversion, and reference dataset checksum)
 9. **Dual-agent verification & reconciliation log** (`Agent A` vs `Agent B` offline / optional free BYO-LLM vs `Agent C`)
 10. **Filer verification & "Nothing Skipped" pre-submission checklist**

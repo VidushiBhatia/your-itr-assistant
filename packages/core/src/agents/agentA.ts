@@ -33,6 +33,7 @@ export interface TaxEngineUserInputs {
   lta_10_5_inr: number;
   deduction_80ccd1b_inr: number;
   deduction_80g_inr: number;
+  tcs_paid_inr: number;
   advance_tax_paid_inr: number;
   self_assessment_tax_paid_inr: number;
   schedule_al: ScheduleALInput;
@@ -47,6 +48,7 @@ export function createDefaultTaxEngineUserInputs(): TaxEngineUserInputs {
     lta_10_5_inr: 0,
     deduction_80ccd1b_inr: 0,
     deduction_80g_inr: 0,
+    tcs_paid_inr: 0,
     advance_tax_paid_inr: 0,
     self_assessment_tax_paid_inr: 0,
     schedule_al: createEmptyScheduleALInput(),
@@ -88,6 +90,7 @@ export interface AgentAScheduleOs {
 export interface AgentATaxesPaid {
   tds1_salary_inr: number;
   tds2_other_inr: number;
+  tcs_inr: number;
   advance_tax_inr: number;
   self_assessment_tax_inr: number;
   total_taxes_paid_inr: number;
@@ -173,9 +176,10 @@ export function runAgentA(input: AgentAInput): AgentAResult {
   const tds2FromStatements = round2((bank?.tds_inr ?? 0) + (mfCentral?.tds_inr ?? 0));
   const tds2FromAis = round2((ais?.dividend_tds_inr ?? 0) + (ais?.other_tds_inr ?? 0));
   const tds2Other = round2(Math.max(tds2FromStatements, tds2FromAis));
+  const tcsPaid = round2(Math.max(0, userInputs.tcs_paid_inr));
   const advTax = round2(Math.max(0, userInputs.advance_tax_paid_inr));
   const selfAssTax = round2(Math.max(0, userInputs.self_assessment_tax_paid_inr));
-  const totalTaxesPaid = round2(tds1Salary + tds2Other + advTax + selfAssTax);
+  const totalTaxesPaid = round2(tds1Salary + tds2Other + tcsPaid + advTax + selfAssTax);
   const taxDocIds: DocId[] = [
     ...(form16?.doc_ids ?? []),
     ...(ais ? [ais.doc_id] : []),
@@ -225,7 +229,7 @@ export function runAgentA(input: AgentAInput): AgentAResult {
   const alUnderOld =
     oldRegime.total_taxable_income_inr > AY_2026_27_RULES.surcharge.schedule_al_threshold_inr;
 
-  const assessedMinusTds = round2(recommended.total_tax_liability_inr - (tds1Salary + tds2Other));
+  const assessedMinusTds = round2(recommended.total_tax_liability_inr - (tds1Salary + tds2Other + tcsPaid));
   const threshold234 = AY_2026_27_RULES.advance_tax_234b_threshold_inr;
   const sec234bRisk =
     assessedMinusTds >= threshold234 &&
@@ -238,9 +242,19 @@ export function runAgentA(input: AgentAInput): AgentAResult {
       'Multiple employers claimed a standard deduction in Form 16. Agent A applied the single annual cap once (₹75,000 New / ₹50,000 Old).'
     );
   }
+  if (form16 && ((form16.employer_count <= 1 && profTax > 2500) || profTax > 5000)) {
+    advisories.push(
+      `Professional Tax u/s 16(iii) is ₹${profTax.toLocaleString('en-IN')} — verify statutory per-employee annual cap (typically ₹2,500 per state/year).`
+    );
+  }
   if (nps80ccd2 > 0 && userInputs.basic_plus_da_inr === 0) {
     advisories.push(
       'Corporate NPS u/s 80CCD(2) uses the Form 16 value as-is. Enter Basic + DA in optional inputs to verify the 14% (New) / 10% (Old) statutory cap.'
+    );
+  }
+  if (grossSalary > 5000000 || nps80ccd2 >= 500000) {
+    advisories.push(
+      'High-earner retiral check: verify EPF Rule 9D (> ₹2.5L/yr employee EPF/VPF taxable interest in Schedule OS) and Sec 17(2)(vii)/(viia) (> ₹7.5L/yr combined employer EPF + NPS + Superannuation). Refer to a CA if Rule 3B accretion applies.'
     );
   }
   if (simpleHra.landlord_pan_required) {
@@ -248,14 +262,30 @@ export function runAgentA(input: AgentAInput): AgentAResult {
       'Annual rent paid exceeds ₹1,00,000 — keep your landlord PAN ready if filing under the Old Tax Regime.'
     );
   }
+  if (simpleHra.sec_194ib_rent_tds_alert) {
+    advisories.push(
+      'Annual rent exceeds ₹6,00,000 (> ₹50,000/month) — check Sec 194-IB 2% rent TDS compliance (Form 26QC / Form 16C).'
+    );
+  }
+  const hasPositiveCg =
+    capitalGains.net_stcg_111a_inr +
+      capitalGains.net_stcg_slab_inr +
+      capitalGains.net_ltcg_112_inr +
+      capitalGains.net_ltcg_112a_inr >
+    0;
   if (sec234bRisk || sec234cRisk) {
     advisories.push(
-      `Balance tax after TDS is ₹${assessedMinusTds.toLocaleString('en-IN')} (≥ ₹10,000). Check Sec 234B/234C interest applicability on the portal before submitting.`
+      `Balance tax after TDS/TCS is ₹${assessedMinusTds.toLocaleString('en-IN')} (≥ ₹10,000). Check Sec 234B/234C interest applicability on the portal before submitting.`
+    );
+  }
+  if (sec234cRisk && hasPositiveCg) {
+    advisories.push(
+      'Sec 234C capital-gains waiver: fill the 5-bucket quarterly CG split (Schedule CG Table F: ≤15 Jun, 16 Jun–15 Sep, 16 Sep–15 Dec, 16 Dec–15 Mar, 16 Mar–31 Mar) on the portal.'
     );
   }
   if (scheduleAl.applicable && !scheduleAl.confirmed_by_user) {
     advisories.push(
-      'Total taxable income exceeds ₹50 Lakh — Schedule AL (assets & liabilities at cost as of 31 Mar 2026) is mandatory. Confirm all static items.'
+      'Total taxable income exceeds ₹1 Crore — Schedule AL (assets & liabilities at cost as of 31 Mar 2026) is mandatory. Confirm all static items.'
     );
   }
   if (capitalGains.has_grandfathering_fmv) {
@@ -307,6 +337,7 @@ export function runAgentA(input: AgentAInput): AgentAResult {
     taxes_paid: {
       tds1_salary_inr: tds1Salary,
       tds2_other_inr: tds2Other,
+      tcs_inr: tcsPaid,
       advance_tax_inr: advTax,
       self_assessment_tax_inr: selfAssTax,
       total_taxes_paid_inr: totalTaxesPaid,

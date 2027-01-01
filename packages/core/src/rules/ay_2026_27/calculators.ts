@@ -43,12 +43,15 @@ export interface HraComputationResult {
   exempt_hra_inr: number;
   used_form16_fallback: boolean;
   landlord_pan_required: boolean;
+  sec_194ib_rent_tds_alert: boolean;
   is_metro: boolean;
   rule_ref: string;
 }
 
 export function computeSimpleHra(input: HraCalculatorInput): HraComputationResult {
   const landlordPanRequired = input.rent_paid_inr > AY_2026_27_RULES.old_regime.hra_landlord_pan_threshold_inr;
+  const sec194ibAlert =
+    input.rent_paid_inr > AY_2026_27_RULES.old_regime.hra_194ib_annual_rent_threshold_inr;
 
   if (input.basic_plus_da_inr > 0 && input.hra_received_inr > 0 && input.rent_paid_inr > 0) {
     const actualHra = round2(input.hra_received_inr);
@@ -68,6 +71,7 @@ export function computeSimpleHra(input: HraCalculatorInput): HraComputationResul
       exempt_hra_inr: exempt,
       used_form16_fallback: false,
       landlord_pan_required: landlordPanRequired,
+      sec_194ib_rent_tds_alert: sec194ibAlert,
       is_metro: input.is_metro,
       rule_ref: 'Sec 10(13A) & Rule 2A',
     };
@@ -80,6 +84,7 @@ export function computeSimpleHra(input: HraCalculatorInput): HraComputationResul
     exempt_hra_inr: round2(Math.max(0, input.form16_hra_fallback_inr ?? 0)),
     used_form16_fallback: true,
     landlord_pan_required: landlordPanRequired,
+    sec_194ib_rent_tds_alert: sec194ibAlert,
     is_metro: input.is_metro,
     rule_ref: 'Sec 10(13A) & Rule 2A',
   };
@@ -399,12 +404,14 @@ function evalBaseTaxAndSurcharge(
   let rebate87a = 0;
   let rebate87aMarginalRelief = 0;
   if (regime === 'NEW') {
+    // Finance Act, 2025: total income (incl. special-rate CG) tested against ₹12L limit,
+    // while rebate / marginal relief applies strictly to normal slab tax (never 111A/112/112A).
     const limit = AY_2026_27_RULES.new_regime.rebate_87a_income_limit_inr;
     const maxRebate = AY_2026_27_RULES.new_regime.rebate_87a_max_inr;
-    if (normalTaxable <= limit) {
+    if (ti <= limit) {
       rebate87a = round2(Math.min(normalSlabTax, maxRebate));
-    } else if (normalSlabTax > normalTaxable - limit) {
-      rebate87aMarginalRelief = round2(normalSlabTax - (normalTaxable - limit));
+    } else if (normalSlabTax > ti - limit) {
+      rebate87aMarginalRelief = round2(normalSlabTax - (ti - limit));
     }
   } else {
     const limit = AY_2026_27_RULES.old_regime.rebate_87a_income_limit_inr;

@@ -234,6 +234,15 @@ export default function Phase4TaxEngine({
             />
           </label>
           <label className="field-stack">
+            <span>TCS Paid (₹, Sched TCS — LRS/Car/Travel)</span>
+            <input
+              type="number"
+              className="text-input"
+              value={userInputs.tcs_paid_inr}
+              onChange={(e) => updateField('tcs_paid_inr', parseNonNegNumber(e.target.value))}
+            />
+          </label>
+          <label className="field-stack">
             <span>Advance Tax Paid (₹, Sched IT)</span>
             <input
               type="number"
@@ -261,7 +270,7 @@ export default function Phase4TaxEngine({
                 checked={previewScheduleAl}
                 onChange={(e) => setPreviewScheduleAl(e.target.checked)}
               />
-              <span>Preview Schedule AL inputs (auto-shown when Total Taxable Income &gt; ₹50 Lakh)</span>
+              <span>Preview Schedule AL inputs (auto-shown when Total Taxable Income &gt; ₹1 Crore)</span>
             </label>
           </div>
         )}
@@ -280,11 +289,11 @@ export default function Phase4TaxEngine({
             <div>
               <h3>Schedule AL — Assets &amp; Liabilities at Cost (as of 31 Mar 2026)</h3>
               <p className="muted" style={{ margin: 0 }}>
-                Mandatory when Total Taxable Income exceeds ₹50,00,000. Report acquisition cost, not market value.
+                Mandatory when Total Taxable Income exceeds ₹1,00,00,000 (CBDT Notification No. 46/2026). Report acquisition cost, not market value.
               </p>
             </div>
             <span className={`badge ${agentA.schedule_al.applicable ? 'badge-red' : 'badge-neutral'}`}>
-              {agentA.schedule_al.applicable ? 'Mandatory (> ₹50L)' : 'Preview Only (≤ ₹50L)'}
+              {agentA.schedule_al.applicable ? 'Mandatory (> ₹1 Cr)' : 'Preview Only (≤ ₹1 Cr)'}
             </span>
           </div>
 
@@ -491,7 +500,7 @@ export default function Phase4TaxEngine({
                 <td style={{ textAlign: 'right' }}><strong>{formatInr(oldR.total_tax_liability_inr)}</strong></td>
               </tr>
               <tr>
-                <td>Less: Taxes Paid (TDS1 + TDS2 + Adv + SA)</td>
+                <td>Less: Taxes Paid (TDS1 + TDS2 + TCS + Adv + SA)</td>
                 <td style={{ textAlign: 'right' }}>{formatInr(newR.total_taxes_paid_inr)}</td>
                 <td style={{ textAlign: 'right' }}>{formatInr(oldR.total_taxes_paid_inr)}</td>
               </tr>
@@ -584,7 +593,7 @@ export default function Phase4TaxEngine({
             </div>
             <div className="kv-list">
               <div><span>TDS1 (Salary):</span> <strong>{formatInr(agentA.taxes_paid.tds1_salary_inr)}</strong></div>
-              <div><span>TDS2 (Other):</span> <strong>{formatInr(agentA.taxes_paid.tds2_other_inr)}</strong></div>
+              <div><span>TDS2 (Other) / TCS:</span> <strong>{formatInr(agentA.taxes_paid.tds2_other_inr)} / {formatInr(agentA.taxes_paid.tcs_inr)}</strong></div>
               <div><span>Adv. / Self-Ass. Tax:</span> <strong>{formatInr(agentA.taxes_paid.advance_tax_inr)} / {formatInr(agentA.taxes_paid.self_assessment_tax_inr)}</strong></div>
               <div>
                 <span>Sec 234B / 234C Risk:</span>
@@ -703,7 +712,7 @@ export default function Phase4TaxEngine({
               </tr>
               <tr>
                 <td>High Income (&gt; ₹50L)</td>
-                <td>Full Surcharge (marginal relief &amp; caps) + computed Schedule AL (as of 31 Mar 2026)</td>
+                <td>Surcharge (&gt; ₹50L, 15% cap on 111A/112/112A &amp; dividends) + computed Schedule AL (&gt; ₹1 Cr as of 31 Mar 2026)</td>
                 <td>Complex valuation disputes, direct Income Tax Portal submission</td>
               </tr>
             </tbody>

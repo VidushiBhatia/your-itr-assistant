@@ -68,4 +68,17 @@ describe('redactFreeText and assertNoPiiLeak', () => {
     expect(out.redacted).toContain('[AADHAAR_REDACTED]');
     expect(out.redacted).toContain('[PAN_REDACTED]');
   });
+
+  it('redacts granular Old Regime identifier fields (landlord, policy, insurer, 80G ARN)', () => {
+    const result = redactPayload({
+      landlordName: 'Ramesh Sample',
+      policyNumber: 'LIC-99887766',
+      insurerName: 'Example Health Co',
+      doneePan: 'AAATX1234C',
+      arn: '10BE-2026-000123',
+      form10beArn: 'ARN-998877',
+    });
+    expect(result.replacementCount).toBe(6);
+    expect(assertNoPiiLeak(result.redactedJson, result.extractedSecrets).safe).toBe(true);
+  });
 });

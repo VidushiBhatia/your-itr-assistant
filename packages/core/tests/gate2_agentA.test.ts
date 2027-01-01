@@ -185,6 +185,69 @@ describe('Agent A & Gate 2 integration', () => {
     expect(form67?.completeness).toBe('PENDING_PHASE_5');
     expect(schFa?.applicable).toBe(true);
     expect(schFa?.completeness).toBe('PENDING_PHASE_5');
+    expect(frozen.schedules.find((s) => s.code === 'SCHEDULE_TCS')?.applicable).toBe(true);
+    expect(frozen.schedules.find((s) => s.code === 'SCHEDULE_EI')?.applicable).toBe(true);
     expect(evaluateGate1({ gate0SignOff: null, taskMode: 'CREATE_PREVIEW', selection: g1Sel, documents: [] }).status).toBe('LOCKED_BY_GATE_0');
+  });
+
+  it('offsets TCS credits, decouples Schedule AL at ₹1 Cr, and emits Rule 9D / 194-IB / Table F advisories', () => {
+    const highEarner = runAgentA({
+      filingWindow: 'TIMELY_139_1',
+      form16: consolidateForm16s([
+        parseForm16(
+          JSON.stringify({
+            gross_salary_inr: 6500000,
+            standard_deduction_inr: 75000,
+            nps_80ccd2_inr: 300000,
+            tds_deducted_inr: 1500000,
+          }),
+          'DOC-002',
+          'f16.json'
+        ),
+      ]),
+      brokerTaxPnl: parseBrokerTaxPnlCsv(
+        `segment,stcg_111a_inr,ltcg_112a_inr\nDELIVERY,50000,0`,
+        'DOC-003',
+        'pnl.csv'
+      ),
+      userInputs: {
+        ...createDefaultTaxEngineUserInputs(),
+        rent_paid_inr: 720000, // > ₹6L/yr -> Sec 194-IB alert
+        tcs_paid_inr: 100000,
+      },
+    });
+
+    expect(highEarner.taxes_paid.tcs_inr).toBe(100000);
+    expect(highEarner.taxes_paid.total_taxes_paid_inr).toBe(1600000);
+    expect(highEarner.schedule_al.applicable).toBe(false); // ~₹62L > ₹50L surcharge, <= ₹1 Cr AL
+    expect(highEarner.advisories.some((a) => a.includes('Rule 9D'))).toBe(true);
+    expect(highEarner.advisories.some((a) => a.includes('194-IB'))).toBe(true);
+    expect(highEarner.advisories.some((a) => a.includes('Table F'))).toBe(true);
+
+    const g0 = evaluateGate0({
+      answers: createDemoEligibleGate0Answers(),
+      taskMode: 'CREATE_PREVIEW',
+      filingWindow: 'TIMELY_139_1',
+    });
+    const sel = createDemoGate1Selection();
+    sel.toggles.total_income_above_50_lakh = 'yes';
+    const g2Mid = evaluateGate2({
+      gate0SignOff: g0.signOff,
+      gate1SignOff: {
+        gate: 'GATE_1',
+        assessment_year: 'AY_2026_27',
+        task_mode: 'CREATE_PREVIEW',
+        document_count: 3,
+        negative_declarations_count: 3,
+        document_index_sha256: 'b'.repeat(64),
+      },
+      gate1Selection: sel,
+      discrepancyReport: runCrossSourceReconciliation({ negativeDeclarations: [] }),
+      agentAResult: highEarner,
+      filingWindow: 'TIMELY_139_1',
+    });
+    const alRow = g2Mid.schedules.find((s) => s.code === 'SCHEDULE_AL');
+    expect(alRow?.applicable).toBe(false);
+    expect(alRow?.completeness).toBe('NOT_APPLICABLE');
   });
 });

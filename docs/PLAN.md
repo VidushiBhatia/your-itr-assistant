@@ -9,17 +9,17 @@ The authoritative scope contract—including the complete Gate 0 eligibility che
 ### Summary of Frozen v1 Scope (`AY 2026–27`)
 
 - **Who:** Individual, age `< 60`, Resident & Ordinarily Resident (ROR) who never moved out of India, salaried employee of listed companies or Indian subsidiaries of listed MNCs (single employer or job switch).
-- **Filing window:** Timely original return u/s `139(1)` or revised return u/s `139(5)` filed on or before `31 Dec 2026`.
+- **Filing window:** Timely original return u/s `139(1)` or **fee-free** revised return u/s `139(5)` filed on or before `31 Dec 2026` *(intentional v1 boundary; Budget 2026 extended the statutory window to `31 Mar 2027` with a `Sec 234I` fee — referred to CA in v1)*.
 - **Tax regimes:** Both **New (Sec 115BAC)** and **Old** tax regimes with automatic side-by-side comparison. Old Regime includes **simple HRA (`Sec 10(13A)`)** and standard Form 16 Chapter VI-A deductions only.
 - **In-scope lanes:**
   1. Salary, Form 16 (single/multiple employers), Sec `17(2)` US RSU/ESPP perquisites, Corporate NPS u/s `80CCD(2)`, and simple HRA u/s `10(13A)`
   2. **Cross-source discrepancy checks** across `AIS`/`TIS`, Form 16, broker Tax P&L reports, `MFCentral`, US broker statements, and draft ITR-2 JSON
   3. Interest & dividends (`Schedule OS`) — savings, FD/RD, Indian & US dividends
   4. Listed Indian equities (delivery only) & mutual funds — **strictly via broker-generated Tax P&L reports** and `MFCentral` / CAMS / KFintech (`Schedule CG`, `112A`) + prior-year loss carry-forward (**`Schedule CFL`**, `CYLA`, `BFLA`)
-  5. **US-listed stocks/ETFs (`USD` only)** locked to **`E*TRADE`**, **`Charles Schwab`**, and **`Vested`** (`Schedule FA` Table A2/A3 for **CY 2025**, `Schedule FSI`, `Schedule TR`, and **ready-to-file `Form 67` generation**)
-  6. High-income disclosures (`> ₹50 Lakh`) — full **Surcharge** (marginal relief & caps) + computed **Schedule AL**
-  7. TDS, advance/self-assessment tax, and `Sec 234A/B/C` checks
-- **Key hard stops (full matrix in [SCOPE.md](SCOPE.md)):** Age ≥ 60, NRI/RNOR, business/freelance/ITR-3/4, company directors/partners, **`Schedule HP`** (rental/let-out & home-loan `24(b)`), unlisted shares / **unlisted ESOPs**, **SGBs, bonds/NCDs, REITs/InvITs**, **physical gold / real estate CG**, intraday/F&O/crypto, raw tradebooks without broker Tax P&L, **foreign bank accounts** (`Table A1`), **`401(k)`/`IRA`**, non-US stocks/currencies, foreign brokers outside E\*TRADE/Schwab/Vested, belated/ITR-U returns, and direct portal submission.
+  5. **US-listed stocks/ETFs (`USD` only)** locked to **`E*TRADE`**, **`Charles Schwab`**, and **`Vested`** (`24m` LTCG `12.5%` `Sec 112`, no `₹1.25L` exemption; `Schedule FA` Table A2 cash/sweeps & Table A3 lots for **CY 2025**, `Schedule FSI`, `Schedule TR`, and **ready-to-file `Form 67` generation** with 25% DTAA cap)
+  6. High-income disclosures — full **Surcharge (`> ₹50 Lakh`)** (marginal relief & `15%` cap on `111A`/`112`/`112A` & dividends, not foreign STCG) + computed **`Schedule AL` (`> ₹1 Crore`)**
+  7. TDS, **TCS (`Schedule TCS`)**, **`Form 26AS`**, **`Schedule EI`**, advance/self-assessment tax, and `Sec 234A/B/C` checks
+- **Key hard stops (full matrix in [SCOPE.md](SCOPE.md)):** Age ≥ 60, NRI/RNOR, business/freelance/ITR-3/4, company directors/partners, **`Schedule HP`** (rental/let-out & home-loan `24(b)`), unlisted shares / **unlisted ESOPs**, **share buybacks (`Sec 2(22)(f)`)**, **SGBs, bonds/NCDs, REITs/InvITs**, **physical gold / real estate CG**, intraday/F&O/crypto, raw tradebooks without broker Tax P&L, **foreign bank accounts** (`Table A1`), **`401(k)`/`IRA`**, non-US stocks/currencies, foreign brokers outside E\*TRADE/Schwab/Vested, belated/ITR-U/paid Jan–Mar 2027 revised returns, and direct portal submission.
 
 ## 2. Access, Privacy, and Zero-Cost Mandate
 
@@ -46,7 +46,7 @@ Every workflow enforces four strict sequential gates:
 
 ### Task 1: Filing Dossier (A4 PDF)
 
-Generate a traceable, copy-ready ITR-2 filing dossier with Gate 0–3 sign-off status, Old vs New regime comparison, Master Document Index, cross-source discrepancy summary (`AIS`/`TIS`, Form 16, Tax P&L, `MFCentral`, US brokers), one schedule card per applicable schedule (including `Schedule CFL`, `Schedule AL` when `> ₹50L`, and a **ready-to-file `Form 67` card** when FTC applies), **`USD → INR` SBI TTBR audit log**, dual-agent verification log, and a "Nothing Skipped" pre-submission checklist. Users also get a built-in option to **validate the Task 1 output** via Task 2's Red/Yellow/Green Auditor.
+Generate a traceable, copy-ready ITR-2 filing dossier with Gate 0–3 sign-off status, Old vs New regime comparison, Master Document Index, cross-source discrepancy summary (`AIS`/`TIS`, Form 16, Tax P&L, `MFCentral`, US brokers), one schedule card per applicable schedule (including `Schedule CFL`, `Schedule AL` when `> ₹1 Cr`, `Schedule TCS`/`EI`, and a **ready-to-file `Form 67` card** when FTC applies), **`USD → INR` SBI TTBR audit log**, dual-agent verification log, and a "Nothing Skipped" pre-submission checklist. Users also get a built-in option to **validate the Task 1 output** via Task 2's Red/Yellow/Green Auditor.
 
 ### Task 2: ITR Preview or JSON Auditor (A4 PDF)
 
