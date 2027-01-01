@@ -70,3 +70,14 @@ If your actual bank statements are **higher** than AIS (common below reporting t
 
 ### Why does `Schedule FA` use Jan–Dec 2025 while the rest of my return uses Apr 2025–Mar 2026?
 Indian income tax (`Schedule S`, `OS`, `CG`) follows the Indian Financial Year (**1 Apr 2025 – 31 Mar 2026**). However, foreign-asset disclosure in **`Schedule FA`** legally requires the **foreign calendar year (1 Jan 2025 – 31 Dec 2025)**. ITR Copilot keeps both windows strictly separated.
+
+## Phase 4 — Tax Regimes, Surcharge & Schedule AL (`AY 2026–27`)
+
+### How does the ₹12 Lakh `Sec 87A` rebate work under the New Tax Regime?
+For **AY 2026–27 (`Sec 115BAC(1A)`)**, resident individuals with **normal taxable income** up to **₹12,00,000** get a rebate up to **₹60,000** (with marginal relief just above ₹12L). However, **special-rate capital gains (`Sec 111A` at 20%, `Sec 112`/`112A` at 12.5%) are strictly excluded** from the New Regime `87A` rebate and are taxed separately.
+
+### How are simple HRA (`Sec 10(13A)`) and Corporate NPS (`Sec 80CCD(2)`) calculated?
+Under the **Old Regime**, simple HRA uses the statutory minimum of: actual HRA received, rent paid minus 10% of `Basic + DA`, and 50% (metro) or 40% (non-metro) of `Basic + DA`, flagging a landlord PAN reminder above **₹1,00,000** annual rent. Corporate NPS (`Sec 80CCD(2)`) is allowed in **both** regimes, capped at **14%** of `Basic + DA` under the New Regime and **10%** under the Old Regime.
+
+### What happens if my Total Taxable Income exceeds ₹50 Lakh?
+Surcharge tiers (`10%`, `15%`, `25%`, and `37%` under Old Regime above ₹5 Cr) apply with exact **marginal relief**, a **15% cap** on listed equity `111A`/`112A` gains and dividends, and a **25% overall cap** under the New Regime. **`Schedule AL`** (assets & related liabilities at **cost** as of `31 Mar 2026`) also becomes mandatory, and the app prompts you to confirm all static items.

@@ -39,6 +39,7 @@ interface Phase3Props {
   onLoadDemoPack: () => void;
   onExplainWithFreeAi: () => void;
   onGoToGate1: () => void;
+  onContinueToPhase4: () => void;
 }
 
 const SEVERITY_BADGE_CLASS = {
@@ -65,6 +66,7 @@ export default function Phase3ParsersDiscrepancies({
   onLoadDemoPack,
   onExplainWithFreeAi,
   onGoToGate1,
+  onContinueToPhase4,
 }: Phase3Props) {
   const hasAnyParsed = Boolean(ais || form16 || bank || brokerTaxPnl || mfCentral || priorCfl);
 
@@ -109,6 +111,9 @@ export default function Phase3ParsersDiscrepancies({
               Explain Discrepancies with Free AI (Redacted) →
             </button>
           )}
+          <button type="button" className="btn btn-primary" onClick={onContinueToPhase4}>
+            Continue to Rules &amp; Tax Engine (Gate 2) →
+          </button>
         </div>
       </section>
 

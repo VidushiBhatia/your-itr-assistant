@@ -99,12 +99,12 @@ The roadmap follows the **end-user journey** from eligibility check to printable
 - Build in-browser parsers for `AIS`/`TIS` JSON, `Form 16` (single/multi-employer), bank interest/dividends, broker-generated Tax P&L reports (plus a Tax P&L CSV column mapper — strictly no raw tradebooks), `MFCentral` / CAMS / KFintech statements, and prior-year ITR JSON (`Schedule CFL`).
 - Build the side-by-side **Cross-Source Discrepancy Matrix** (`AIS`/`TIS` vs `Form 16` vs Broker Tax P&L vs `MFCentral`), classifying Red/Yellow deltas and identifying candidates for **AIS Feedback** on the Income Tax Portal.
 
-### Phase 4 — Rule Freeze & Deterministic Tax Engine (`ay_2026_27` — Gate 2 & `Agent A`) *(Next)*
+### Phase 4 — Rule Freeze & Deterministic Tax Engine (`ay_2026_27` — Gate 2 & `Agent A`) *(Complete)*
 
 - Freeze `ay_2026_27` rules, applicable schedules, and SHA-256 data/rule hashes.
 - Implement deterministic calculations for **Old vs New Regime comparison** (simple HRA `10(13A)` & Corporate NPS `80CCD(2)`), `Schedule S`, `Schedule OS` (quarterly dividend breakup), `Schedule CG`, `Schedule 112A` (grandfathering & `₹1.25L` exemption), **`Schedule CFL`** (`CYLA`/`BFLA`/`CFL`), **`> ₹50L` Surcharge** (marginal relief & statutory caps), and **computed `Schedule AL`** as of `31 Mar 2026`.
 
-### Phase 5 — US Equity (`E*TRADE`, `Charles Schwab`, `Vested`), `Schedule FA` & `Form 67` Generation
+### Phase 5 — US Equity (`E*TRADE`, `Charles Schwab`, `Vested`), `Schedule FA` & `Form 67` Generation *(Next)*
 
 - Build locked US brokerage parsers (`USD` only) for **`E*TRADE`**, **`Charles Schwab`**, and **`Vested`** (RSUs, ESPPs, US-listed stocks/ETFs, and US dividends).
 - Wire deterministic **`USD → INR` SBI TTBR Rule 115 lookup** and **US Stock Prices SOT lookup** with full provenance logging.

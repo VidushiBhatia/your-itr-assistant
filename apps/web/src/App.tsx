@@ -5,12 +5,14 @@ import {
   assertNoPiiLeak,
   classifyLocalFile,
   consolidateForm16s,
+  createDefaultTaxEngineUserInputs,
   createDemoEligibleGate0Answers,
   createDemoGate1Selection,
   createEmptyGate0Answers,
   createEmptyGate1Selection,
   evaluateGate0,
   evaluateGate1,
+  evaluateGate2,
   mergeBankSummaries,
   mergeBrokerTaxPnls,
   mergeMfCentralSummaries,
@@ -24,6 +26,7 @@ import {
   parsePriorItrCflJson,
   redactFreeText,
   redactPayload,
+  runAgentA,
   runCrossSourceReconciliation,
   sha256Bytes,
   sha256Hex,
@@ -48,6 +51,7 @@ import {
   type ParsedPriorItrCfl,
   type SupportedUsBroker,
   type TaskMode,
+  type TaxEngineUserInputs,
 } from '@itr-copilot/core';
 import playbookRaw from '../../../public/playbook.md?raw';
 import aisSampleRaw from '../../../tests/fixtures/synthetic_filer_01/ais_sample.json?raw';
@@ -63,6 +67,7 @@ import Gate1DocumentIntake from './components/Gate1DocumentIntake';
 import Phase3ParsersDiscrepancies, {
   type ManualForm16Input,
 } from './components/Phase3ParsersDiscrepancies';
+import Phase4TaxEngine from './components/Phase4TaxEngine';
 import FaqView from './components/FaqView';
 
 type TabKey = 'gate0' | 'gate1' | 'reconcile' | 'scope' | 'audit' | 'helper' | 'faq';
@@ -175,6 +180,9 @@ export default function App() {
     deduction_80d_inr: 0,
     tds_deducted_inr: 0,
   });
+  const [taxUserInputs, setTaxUserInputs] = useState<TaxEngineUserInputs>(
+    createDefaultTaxEngineUserInputs
+  );
 
   const [rawInput, setRawInput] = useState<string>(SYNTHETIC_SAMPLE);
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
@@ -286,6 +294,41 @@ export default function App() {
     manualForm16,
     gate1Evaluation.negativeDeclarations,
   ]);
+
+  const agentAResult = useMemo(
+    () =>
+      runAgentA({
+        filingWindow,
+        ais: phase3Parsed.ais,
+        form16: phase3Parsed.form16,
+        bank: phase3Parsed.bank,
+        brokerTaxPnl: phase3Parsed.brokerTaxPnl,
+        mfCentral: phase3Parsed.mfCentral,
+        priorCfl: phase3Parsed.priorCfl,
+        userInputs: taxUserInputs,
+      }),
+    [filingWindow, phase3Parsed, taxUserInputs]
+  );
+
+  const gate2Evaluation = useMemo(
+    () =>
+      evaluateGate2({
+        gate0SignOff: gate0Evaluation.signOff,
+        gate1SignOff: gate1Evaluation.signOff,
+        gate1Selection,
+        discrepancyReport: phase3Parsed.report,
+        agentAResult,
+        filingWindow,
+      }),
+    [
+      gate0Evaluation.signOff,
+      gate1Evaluation.signOff,
+      gate1Selection,
+      phase3Parsed.report,
+      agentAResult,
+      filingWindow,
+    ]
+  );
 
   useEffect(() => {
     if (!hasUserInteractedG0 || !storageAvailable) return;
@@ -599,6 +642,7 @@ export default function App() {
       `Task: ${taskMode === 'CREATE_PREVIEW' ? 'Task 1 (Create ITR-2 Preview Document)' : 'Task 2 (Review / Audit an ITR Preview)'}`,
       gateContext,
       `Gate 1 Status: ${gate1Evaluation.status} (${documents.length} indexed doc(s))`,
+      `Gate 2 Status: ${gate2Evaluation.status} (${gate2Evaluation.rule_package_version}, Recommended: ${agentAResult.comparison.recommended_regime})`,
       `Cross-Source Discrepancies: Green=${phase3Parsed.report.counts.green}, Yellow=${phase3Parsed.report.counts.yellow}, Red=${phase3Parsed.report.counts.red}, HardStop=${phase3Parsed.report.counts.hard_stop}`,
       'All PII below has been redacted locally inside my browser. Do NOT ask me to paste raw PAN, Aadhaar, Form 16, or bank statements.',
       'Please explain any discrepancies or risks in plain English, including whether AIS Feedback may be appropriate.',
@@ -613,7 +657,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <h1>ITR Copilot — AY 2026–27</h1>
-          <p>100% browser-only, local-first Indian ITR-2 preview &amp; audit assistant (Phase 3)</p>
+          <p>100% browser-only, local-first Indian ITR-2 preview &amp; audit assistant (Phase 4)</p>
         </div>
         <div className="badges">
           <span className="badge badge-green">Zero Upload · Local Browser Only</span>
@@ -631,6 +675,15 @@ export default function App() {
             <span className="badge badge-red">
               Reconcile: {phase3Parsed.report.counts.red + phase3Parsed.report.counts.hard_stop} Blocker(s)
             </span>
+          )}
+          {gate2Evaluation.status === 'FROZEN' && (
+            <span className="badge badge-green">Gate 2: Frozen</span>
+          )}
+          {gate2Evaluation.status === 'FROZEN_WITH_WARNINGS' && (
+            <span className="badge badge-yellow">Gate 2: Warnings</span>
+          )}
+          {gate2Evaluation.status === 'HARD_STOP' && (
+            <span className="badge badge-red">Gate 2: Hard Stop</span>
           )}
         </div>
       </header>
@@ -685,7 +738,7 @@ export default function App() {
           className={`tab-btn ${activeTab === 'scope' ? 'active' : ''}`}
           onClick={() => setActiveTab('scope')}
         >
-          4. Scope &amp; Rules
+          4. Rules &amp; Tax Engine (Gate 2)
         </button>
         <button
           type="button"
@@ -772,54 +825,30 @@ export default function App() {
           onLoadDemoPack={handleLoadDemoPack}
           onExplainWithFreeAi={handleExplainDiscrepanciesWithAi}
           onGoToGate1={() => setActiveTab('gate1')}
+          onContinueToPhase4={() => setActiveTab('scope')}
         />
       )}
 
       {activeTab === 'scope' && (
-        <section className="card">
-          <h2>Frozen AY 2026–27 Scope &amp; Reference SOT Status</h2>
-          <table className="scope-table">
-            <thead>
-              <tr>
-                <th>Area</th>
-                <th>In Scope (v1)</th>
-                <th>Out of Scope (Hard Stop → CA)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Filer &amp; Filing</td>
-                <td>Individual, age &lt; 60, ROR (never moved abroad), listed-company salary, timely 139(1) / revised 139(5) before 31 Dec 2026</td>
-                <td>Age ≥ 60, NRI/RNOR, business/freelance/ITR-3/4, directors/partners, belated/ITR-U</td>
-              </tr>
-              <tr>
-                <td>Regimes &amp; Deductions</td>
-                <td>New (115BAC) &amp; Old comparison, simple HRA 10(13A), Corporate NPS 80CCD(2), standard Form 16 Chapter VI-A</td>
-                <td>Schedule HP (rental/let-out &amp; home-loan 24(b)), 80DD/80DDB/80U/80EE/89(1)</td>
-              </tr>
-              <tr>
-                <td>Indian Investments</td>
-                <td>Delivery equities &amp; MFs strictly from broker Tax P&amp;L + MFCentral, Schedule CFL, AIS/TIS discrepancy audit</td>
-                <td>Unlisted shares/ESOPs, SGBs, bonds/NCDs, REITs/InvITs, physical gold/real estate CG, intraday, F&amp;O, crypto, raw tradebooks</td>
-              </tr>
-              <tr>
-                <td>US Foreign Equity</td>
-                <td>US-listed stocks/ETFs/RSUs/ESPPs in USD only on E*TRADE, Charles Schwab, Vested; Schedule FA A2/A3 (CY 2025); Form 67 generation</td>
-                <td>Foreign bank accounts (Table A1), 401(k)/IRA, non-US stocks/currencies, unsupported brokers</td>
-              </tr>
-              <tr>
-                <td>High Income (&gt; ₹50L)</td>
-                <td>Full Surcharge (marginal relief &amp; caps) + computed Schedule AL (as of 31 Mar 2026)</td>
-                <td>Complex valuation disputes, direct Income Tax Portal submission</td>
-              </tr>
-            </tbody>
-          </table>
-          <p className="muted" style={{ marginTop: 12 }}>
-            Reference SOT datasets in <code>reference/manifest.json</code> are currently marked{' '}
-            <code>pending_verified_download</code> — official AY 2026–27 CBDT schema and verified SBI/market CSVs must
-            be added with SHA-256 checksums before production filing use.
-          </p>
-        </section>
+        <Phase4TaxEngine
+          gate2={gate2Evaluation}
+          agentA={agentAResult}
+          userInputs={taxUserInputs}
+          onUserInputsChange={setTaxUserInputs}
+          hasAnySourceData={Boolean(
+            phase3Parsed.ais ||
+              phase3Parsed.form16 ||
+              phase3Parsed.bank ||
+              phase3Parsed.brokerTaxPnl ||
+              phase3Parsed.mfCentral ||
+              phase3Parsed.priorCfl
+          )}
+          onLoadDemoPack={handleLoadDemoPack}
+          onGoToGate0={() => setActiveTab('gate0')}
+          onGoToGate1={() => setActiveTab('gate1')}
+          onGoToReconcile={() => setActiveTab('reconcile')}
+          onGoToAudit={() => setActiveTab('audit')}
+        />
       )}
 
       {activeTab === 'audit' && (
