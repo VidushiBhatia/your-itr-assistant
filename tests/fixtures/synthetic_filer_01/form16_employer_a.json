@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "employerName": "Sample Listed Corp India Pvt Ltd",
+  "tan": "ABCD12345E",
+  "gross_salary_inr": 2850000,
+  "perquisites_17_2_inr": 450000,
+  "hra_exempt_10_13a_inr": 240000,
+  "standard_deduction_inr": 75000,
+  "professional_tax_inr": 2400,
+  "nps_80ccd2_inr": 180000,
+  "deduction_80c_inr": 150000,
+  "deduction_80d_inr": 25000,
+  "tds_deducted_inr": 420000
+}

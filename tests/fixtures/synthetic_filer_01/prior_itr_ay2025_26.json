@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "prior_ay": "AY_2025_26",
+  "filing_section": "139(1)",
+  "filed_date": "2025-07-20",
+  "cfl_losses": [
+    {
+      "loss_ay": "AY_2025_26",
+      "stcl_inr": 15000,
+      "ltcl_inr": 25000
+    }
+  ]
+}

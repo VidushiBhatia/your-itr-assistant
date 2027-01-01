@@ -16,10 +16,34 @@
       "tds_inr": 0
     },
     {
+      "category": "FD_INTEREST",
+      "source_code": "TDS-194A",
+      "reported_amount_inr": 32000,
+      "tds_inr": 3200
+    },
+    {
       "category": "INDIAN_DIVIDEND",
       "source_code": "TDS-194",
       "reported_amount_inr": 12500,
       "tds_inr": 1250
+    },
+    {
+      "category": "EQUITY_STCG",
+      "source_code": "SFT-017",
+      "reported_amount_inr": 45000,
+      "tds_inr": 0
+    },
+    {
+      "category": "EQUITY_LTCG_112A",
+      "source_code": "SFT-017",
+      "reported_amount_inr": 195000,
+      "tds_inr": 0
+    },
+    {
+      "category": "MF_LTCG",
+      "source_code": "SFT-018",
+      "reported_amount_inr": 64000,
+      "tds_inr": 0
     }
   ]
 }

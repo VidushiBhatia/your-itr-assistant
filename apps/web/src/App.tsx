@@ -4,18 +4,28 @@ import {
   GATE_1_STORAGE_KEY,
   assertNoPiiLeak,
   classifyLocalFile,
+  consolidateForm16s,
   createDemoEligibleGate0Answers,
   createDemoGate1Selection,
   createEmptyGate0Answers,
   createEmptyGate1Selection,
   evaluateGate0,
   evaluateGate1,
+  mergeBankSummaries,
+  parseAisJson,
+  parseBankInterestCsvOrJson,
+  parseBrokerTaxPnlCsv,
   parseCachedGate0Profile,
   parseCachedGate1Selection,
+  parseForm16,
+  parseMfCentralCsvOrJson,
+  parsePriorItrCflJson,
   redactFreeText,
   redactPayload,
+  runCrossSourceReconciliation,
   sha256Bytes,
   sha256Hex,
+  type BrokerTaxPnlColumnMapping,
   type DocId,
   type DocumentCategory,
   type FilingWindow,
@@ -28,18 +38,32 @@ import {
   type Gate1StreamSelection,
   type Gate1ToggleId,
   type IndexedDocument,
+  type ParsedAisSummary,
+  type ParsedBankSummary,
+  type ParsedBrokerTaxPnl,
+  type ParsedForm16Employer,
+  type ParsedMfCentralSummary,
+  type ParsedPriorItrCfl,
   type SupportedUsBroker,
   type TaskMode,
 } from '@itr-copilot/core';
 import playbookRaw from '../../../public/playbook.md?raw';
 import aisSampleRaw from '../../../tests/fixtures/synthetic_filer_01/ais_sample.json?raw';
+import form16SampleRaw from '../../../tests/fixtures/synthetic_filer_01/form16_employer_a.json?raw';
+import bankSampleRaw from '../../../tests/fixtures/synthetic_filer_01/bank_interest_sample.csv?raw';
+import brokerPnlSampleRaw from '../../../tests/fixtures/synthetic_filer_01/zerodha_tax_pnl_sample.csv?raw';
+import mfCentralSampleRaw from '../../../tests/fixtures/synthetic_filer_01/mfcentral_sample.csv?raw';
+import priorItrSampleRaw from '../../../tests/fixtures/synthetic_filer_01/prior_itr_ay2025_26.json?raw';
 import ttbrSampleRaw from '../../../tests/fixtures/synthetic_filer_01/sbi_ttbr_usd_synthetic.csv?raw';
 import stockSampleRaw from '../../../tests/fixtures/synthetic_filer_01/us_stock_prices_synthetic.csv?raw';
 import Gate0EntryGate, { type RestoredProfileMeta } from './components/Gate0EntryGate';
 import Gate1DocumentIntake from './components/Gate1DocumentIntake';
+import Phase3ParsersDiscrepancies, {
+  type ManualForm16Input,
+} from './components/Phase3ParsersDiscrepancies';
 import FaqView from './components/FaqView';
 
-type TabKey = 'gate0' | 'gate1' | 'scope' | 'audit' | 'helper' | 'faq';
+type TabKey = 'gate0' | 'gate1' | 'reconcile' | 'scope' | 'audit' | 'helper' | 'faq';
 
 const SYNTHETIC_SAMPLE = JSON.stringify(
   {
@@ -134,6 +158,18 @@ export default function App() {
   const [documents, setDocuments] = useState<IndexedDocument[]>([]);
   const fileTextMapRef = useRef<Map<DocId, string>>(new Map());
   const nextDocSeqRef = useRef<number>(1);
+  const [fileTextVersion, setFileTextVersion] = useState<number>(0);
+
+  // Phase 3 interactive overrides (volatile memory only)
+  const [brokerCustomMapping, setBrokerCustomMapping] = useState<BrokerTaxPnlColumnMapping>({});
+  const [manualForm16, setManualForm16] = useState<ManualForm16Input>({
+    gross_salary_inr: 0,
+    perquisites_17_2_inr: 0,
+    hra_exempt_10_13a_inr: 0,
+    standard_deduction_inr: 75000,
+    nps_80ccd2_inr: 0,
+    tds_deducted_inr: 0,
+  });
 
   const [rawInput, setRawInput] = useState<string>(SYNTHETIC_SAMPLE);
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
@@ -153,6 +189,96 @@ export default function App() {
       }),
     [gate0Evaluation.signOff, taskMode, gate1Selection, documents]
   );
+
+  // Phase 3: run local deterministic parsers & cross-source discrepancy reconciliation
+  const phase3Parsed = useMemo(() => {
+    void fileTextVersion;
+    const textMap = fileTextMapRef.current;
+    const parseErrors: string[] = [];
+
+    let ais: ParsedAisSummary | null = null;
+    const form16Employers: ParsedForm16Employer[] = [];
+    const bankParts: ParsedBankSummary[] = [];
+    let brokerTaxPnl: ParsedBrokerTaxPnl | null = null;
+    let mfCentral: ParsedMfCentralSummary | null = null;
+    let priorCfl: ParsedPriorItrCfl | null = null;
+    let hasBinaryForm16 = false;
+
+    for (const doc of documents) {
+      const text = textMap.get(doc.doc_id);
+      try {
+        if (doc.category === 'AIS_JSON' && text) {
+          ais = parseAisJson(text, doc.doc_id, doc.file_name);
+        } else if (doc.category === 'FORM_16') {
+          if (text) {
+            form16Employers.push(parseForm16(text, doc.doc_id, doc.file_name));
+          } else {
+            hasBinaryForm16 = true;
+            if (manualForm16.gross_salary_inr > 0 || manualForm16.tds_deducted_inr > 0) {
+              form16Employers.push({
+                doc_id: doc.doc_id,
+                source_file: doc.file_name,
+                employer_label: `Manual Entry (${doc.doc_id})`,
+                gross_salary_inr: manualForm16.gross_salary_inr,
+                perquisites_17_2_inr: manualForm16.perquisites_17_2_inr,
+                hra_exempt_10_13a_inr: manualForm16.hra_exempt_10_13a_inr,
+                standard_deduction_inr: manualForm16.standard_deduction_inr,
+                professional_tax_inr: 0,
+                nps_80ccd2_inr: manualForm16.nps_80ccd2_inr,
+                deduction_80c_inr: 0,
+                deduction_80d_inr: 0,
+                tds_deducted_inr: manualForm16.tds_deducted_inr,
+                confidence: 'manual',
+              });
+            }
+          }
+        } else if (doc.category === 'BANK_INTEREST_DIVIDEND' && text) {
+          bankParts.push(parseBankInterestCsvOrJson(text, doc.doc_id, doc.file_name));
+        } else if (doc.category === 'BROKER_TAX_PNL' && text) {
+          brokerTaxPnl = parseBrokerTaxPnlCsv(text, doc.doc_id, doc.file_name, brokerCustomMapping);
+        } else if (doc.category === 'MFCENTRAL_STATEMENT' && text) {
+          mfCentral = parseMfCentralCsvOrJson(text, doc.doc_id, doc.file_name);
+        } else if (doc.category === 'PRIOR_YEAR_ITR_JSON' && text) {
+          priorCfl = parsePriorItrCflJson(text, doc.doc_id, doc.file_name);
+        }
+      } catch (err) {
+        parseErrors.push(
+          `${doc.doc_id} (${doc.file_name}): ${err instanceof Error ? err.message : 'Failed to parse file.'}`
+        );
+      }
+    }
+
+    const form16 = form16Employers.length > 0 ? consolidateForm16s(form16Employers) : null;
+    const bank = bankParts.length > 0 ? mergeBankSummaries(bankParts) : null;
+
+    const report = runCrossSourceReconciliation({
+      ais,
+      form16,
+      bank,
+      brokerTaxPnl,
+      mfCentral,
+      priorCfl,
+      negativeDeclarations: gate1Evaluation.negativeDeclarations,
+    });
+
+    return {
+      ais,
+      form16,
+      bank,
+      brokerTaxPnl,
+      mfCentral,
+      priorCfl,
+      parseErrors,
+      hasBinaryForm16,
+      report,
+    };
+  }, [
+    documents,
+    fileTextVersion,
+    brokerCustomMapping,
+    manualForm16,
+    gate1Evaluation.negativeDeclarations,
+  ]);
 
   useEffect(() => {
     if (!hasUserInteractedG0 || !storageAvailable) return;
@@ -281,6 +407,7 @@ export default function App() {
       addedDocs.push(indexed);
     }
 
+    setFileTextVersion((v) => v + 1);
     setDocuments((prev) => [...prev, ...addedDocs]);
   };
 
@@ -305,20 +432,31 @@ export default function App() {
 
   const handleDocumentRemove = (docId: DocId) => {
     fileTextMapRef.current.delete(docId);
+    setFileTextVersion((v) => v + 1);
     setDocuments((prev) => prev.filter((doc) => doc.doc_id !== docId));
   };
 
   const handleLoadDemoPack = () => {
+    setHasUserInteractedG0(true);
+    setRestoredProfileMeta(null);
+    setGate0Answers(createDemoEligibleGate0Answers());
+    setProfileLabel('Demo Eligible Profile');
+    setFilingWindow('TIMELY_139_1');
+
     setHasUserInteractedG1(true);
-    setGate1Selection(createDemoGate1Selection());
+    const demoSel = createDemoGate1Selection();
+    demoSel.toggles.has_prior_year_capital_losses = 'yes';
+    setGate1Selection(demoSel);
+    setBrokerCustomMapping({});
     fileTextMapRef.current.clear();
 
     const demoEntries: Array<{ fileName: string; content: string; isText: boolean }> = [
-      { fileName: 'ais_sample_ay2026_27.json', content: aisSampleRaw, isText: true },
-      { fileName: 'form16_sample_employer_fy2526.pdf', content: 'synthetic-form16-pdf', isText: false },
-      { fileName: 'bank_interest_sample_fy2526.csv', content: 'date,amount_inr\n2026-03-31,18450', isText: true },
-      { fileName: 'zerodha_tax_pnl_sample_fy2526.xlsx', content: 'synthetic-taxpnl-xlsx', isText: false },
-      { fileName: 'mfcentral_cas_sample_fy2526.pdf', content: 'synthetic-mfcentral-pdf', isText: false },
+      { fileName: 'ais_sample.json', content: aisSampleRaw, isText: true },
+      { fileName: 'form16_employer_a.json', content: form16SampleRaw, isText: true },
+      { fileName: 'bank_interest_sample.csv', content: bankSampleRaw, isText: true },
+      { fileName: 'zerodha_tax_pnl_sample.csv', content: brokerPnlSampleRaw, isText: true },
+      { fileName: 'mfcentral_sample.csv', content: mfCentralSampleRaw, isText: true },
+      { fileName: 'prior_itr_ay2025_26.json', content: priorItrSampleRaw, isText: true },
       { fileName: 'schwab_rsu_sample_cy2025.csv', content: 'date,action,ticker\n2025-06-15,VEST,ACME', isText: true },
       { fileName: 'sbi_ttbr_usd_synthetic.csv', content: ttbrSampleRaw, isText: true },
       { fileName: 'us_stock_prices_synthetic.csv', content: stockSampleRaw, isText: true },
@@ -341,20 +479,48 @@ export default function App() {
       built.push(doc);
     }
     nextDocSeqRef.current = seq;
+    setFileTextVersion((v) => v + 1);
     setDocuments(built);
   };
 
   const handleResetGate1 = () => {
     setHasUserInteractedG1(false);
     setGate1Selection(createEmptyGate1Selection());
+    setBrokerCustomMapping({});
     fileTextMapRef.current.clear();
     nextDocSeqRef.current = 1;
+    setFileTextVersion((v) => v + 1);
     setDocuments([]);
     try {
       window.localStorage.removeItem(GATE_1_STORAGE_KEY);
     } catch {
       // Ignore
     }
+  };
+
+  const handleExplainDiscrepanciesWithAi = () => {
+    const flagged = phase3Parsed.report.items.filter((i) => i.severity !== 'GREEN');
+    setRawInput(
+      JSON.stringify(
+        {
+          assessment_year: 'AY_2026_27',
+          cross_source_counts: phase3Parsed.report.counts,
+          flagged_discrepancies: flagged.map((i) => ({
+            id: i.id,
+            severity: i.severity,
+            title: i.title,
+            source_a_inr: i.source_a_value_inr,
+            source_b_inr: i.source_b_value_inr,
+            delta_inr: i.delta_inr,
+            ais_feedback_candidate: i.ais_feedback_candidate,
+            explanation: i.explanation,
+          })),
+        },
+        null,
+        2
+      )
+    );
+    setActiveTab('helper');
   };
 
   const redactionOutput = useMemo(() => {
@@ -426,8 +592,9 @@ export default function App() {
       `Task: ${taskMode === 'CREATE_PREVIEW' ? 'Task 1 (Create ITR-2 Preview Document)' : 'Task 2 (Review / Audit an ITR Preview)'}`,
       gateContext,
       `Gate 1 Status: ${gate1Evaluation.status} (${documents.length} indexed doc(s))`,
+      `Cross-Source Discrepancies: Green=${phase3Parsed.report.counts.green}, Yellow=${phase3Parsed.report.counts.yellow}, Red=${phase3Parsed.report.counts.red}, HardStop=${phase3Parsed.report.counts.hard_stop}`,
       'All PII below has been redacted locally inside my browser. Do NOT ask me to paste raw PAN, Aadhaar, Form 16, or bank statements.',
-      'Please review for obvious anomalies, regime comparison notes (Old vs New, simple HRA only, no Schedule HP), Schedule CFL, Form 67 checks, and plain-English follow-up questions.',
+      'Please explain any discrepancies or risks in plain English, including whether AIS Feedback may be appropriate.',
       '',
       '--- PII-REDACTED DATA ---',
       redactionOutput.redactedText,
@@ -439,7 +606,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <h1>ITR Copilot — AY 2026–27</h1>
-          <p>100% browser-only, local-first Indian ITR-2 preview &amp; audit assistant (Phase 2)</p>
+          <p>100% browser-only, local-first Indian ITR-2 preview &amp; audit assistant (Phase 3)</p>
         </div>
         <div className="badges">
           <span className="badge badge-green">Zero Upload · Local Browser Only</span>
@@ -450,16 +617,13 @@ export default function App() {
           {gate0Evaluation.status === 'HARD_STOP' && (
             <span className="badge badge-red">Gate 0: Hard Stop</span>
           )}
-          {gate0Evaluation.status === 'INCOMPLETE' && (
-            <span className="badge badge-yellow">
-              Gate 0: {gate0Evaluation.answeredCount}/{gate0Evaluation.totalCount}
-            </span>
-          )}
           {gate1Evaluation.status === 'READY' && (
             <span className="badge badge-green">Gate 1: Ready ({documents.length})</span>
           )}
-          {gate1Evaluation.status === 'HARD_STOP' && (
-            <span className="badge badge-red">Gate 1: Hard Stop</span>
+          {phase3Parsed.report.has_blocking_issues && (
+            <span className="badge badge-red">
+              Reconcile: {phase3Parsed.report.counts.red + phase3Parsed.report.counts.hard_stop} Blocker(s)
+            </span>
           )}
         </div>
       </header>
@@ -504,31 +668,38 @@ export default function App() {
         </button>
         <button
           type="button"
+          className={`tab-btn ${activeTab === 'reconcile' ? 'active' : ''}`}
+          onClick={() => setActiveTab('reconcile')}
+        >
+          3. Parse &amp; Reconcile
+        </button>
+        <button
+          type="button"
           className={`tab-btn ${activeTab === 'scope' ? 'active' : ''}`}
           onClick={() => setActiveTab('scope')}
         >
-          3. Scope &amp; Rules (Gate 2)
+          4. Scope &amp; Rules
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'audit' ? 'active' : ''}`}
           onClick={() => setActiveTab('audit')}
         >
-          4. Audit &amp; Dossier (Gate 3)
+          5. Audit &amp; Dossier
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'helper' ? 'active' : ''}`}
           onClick={() => setActiveTab('helper')}
         >
-          5. Free AI Helper
+          6. Free AI Helper
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'faq' ? 'active' : ''}`}
           onClick={() => setActiveTab('faq')}
         >
-          6. FAQs
+          7. FAQs
         </button>
       </nav>
 
@@ -571,7 +742,29 @@ export default function App() {
           onLoadDemoPack={handleLoadDemoPack}
           onResetGate1={handleResetGate1}
           onGoToGate0={() => setActiveTab('gate0')}
+          onContinueToPhase3={() => setActiveTab('reconcile')}
           onGoToHelperWithMissingDocs={() => setActiveTab('helper')}
+        />
+      )}
+
+      {activeTab === 'reconcile' && (
+        <Phase3ParsersDiscrepancies
+          ais={phase3Parsed.ais}
+          form16={phase3Parsed.form16}
+          bank={phase3Parsed.bank}
+          brokerTaxPnl={phase3Parsed.brokerTaxPnl}
+          mfCentral={phase3Parsed.mfCentral}
+          priorCfl={phase3Parsed.priorCfl}
+          parseErrors={phase3Parsed.parseErrors}
+          hasBinaryForm16={phase3Parsed.hasBinaryForm16}
+          manualForm16={manualForm16}
+          onManualForm16Change={setManualForm16}
+          brokerCustomMapping={brokerCustomMapping}
+          onBrokerMappingChange={setBrokerCustomMapping}
+          report={phase3Parsed.report}
+          onLoadDemoPack={handleLoadDemoPack}
+          onExplainWithFreeAi={handleExplainDiscrepanciesWithAi}
+          onGoToGate1={() => setActiveTab('gate1')}
         />
       )}
 
@@ -626,8 +819,8 @@ export default function App() {
         <section className="card">
           <h2>A4 Filing Dossier &amp; Red / Yellow / Green Auditor (Preview)</h2>
           <p className="muted">
-            Local parsers and cross-source discrepancy checks ship in <strong>Phase 3</strong>; deterministic math,
-            ready-to-file <strong>Form 67</strong>, and printable A4 reports ship in <strong>Phases 4–7</strong>.
+            Deterministic AY 2026–27 tax math ships in <strong>Phase 4</strong>; US brokers &amp; ready-to-file{' '}
+            <strong>Form 67</strong> in <strong>Phase 5</strong>; printable A4 reports in <strong>Phases 6–7</strong>.
           </p>
           <button type="button" className="btn no-print" onClick={() => window.print()}>
             Test A4 Print Layout

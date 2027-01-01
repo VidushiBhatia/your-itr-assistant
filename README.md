@@ -8,9 +8,9 @@
   1. **Guided Free LLM Playbook (`public/playbook.md` / `llms.txt` / `SKILL.md`):** Give one static link (or click **Copy Playbook**) to free **ChatGPT**, **Gemini**, **Claude**, or a personal AI agent to walk through Gate 0 eligibility and document checklists safely.
   2. **Private Browser Verifier & PDF Weblink:** Drop your AIS/TIS JSON, Form 16, broker Tax P&L, `MFCentral`, US brokerage exports, and SOT CSVs straight into the browser (`connect-src 'none'` on production builds — zero data leaves your device). Includes a **Free AI Helper** tab that visibly strips all PII before letting you copy optional second-opinion prompts to a free LLM.
 
-## Phase 2 Complete — Ready for Phase 3 (Local Parsers & Cross-Source Discrepancy Engine)
+## Phase 3 Complete — Ready for Phase 4 (Rule Freeze & Deterministic Tax Engine)
 
-The frozen v1 specifications, TypeScript/Vite static GitHub Pages monorepo, strict production CSP, client-side PII redactor + leak-check scanner, SOT CSV parsers (`USD SBI TTBR` & `US Stock Prices`), interactive **Gate 0 Entry Gate** (with local profile cache + stale-profile warning and SHA-256 sign-off), **Gate 1 Document Checklist & Local Dropzone** (9 Yes/No toggles with auto Negative Declarations, SOT CSV validation, raw tradebook hard-stop, Master Document Index `DOC-001`…, and synthetic demo pack), **Public FAQs** (`public/guides/faq.md` + in-app FAQs tab), static LLM-readable playbook layer, synthetic fixture pack, and CI/GitHub Pages workflows are in place. See [docs/PLAN.md](docs/PLAN.md) for the **9-phase roadmap (Phase 0 – Phase 8)**.
+The frozen v1 specifications, TypeScript/Vite static GitHub Pages monorepo, strict production CSP, client-side PII redactor + leak-check scanner, SOT CSV parsers (`USD SBI TTBR` & `US Stock Prices`), interactive **Gate 0 Entry Gate** (local profile cache + stale-profile warning and SHA-256 sign-off), **Gate 1 Document Checklist & Local Dropzone** (9 Yes/No toggles, Negative Declarations, SOT validation, raw tradebook hard-stop, Master Document Index `DOC-001`…), **Phase 3 Local Parsers & Cross-Source Discrepancy Engine** (`AIS`, `Form 16`, bank interest & quarterly dividends, broker Tax P&L + column mapper, `MFCentral`, `Schedule CFL`, Red/Yellow/Green/Hard-Stop matrix + Demo Pack), **Public FAQs** (`public/guides/faq.md`), static LLM-readable playbook layer, and CI/GitHub Pages workflows are in place. See [docs/PLAN.md](docs/PLAN.md) for the **9-phase roadmap (Phase 0 – Phase 8)**.
 
 ## Two Ways to Use This Tool (Tasks)
 
@@ -61,7 +61,7 @@ npm run build      # Build production bundle (with connect-src 'none' CSP)
 - `public/` — Static LLM-readable `llms.txt`, `playbook.md`, `guides/` (`faq.md`, `where-to-download.md`), and `rules/`
 - `skills/itr-copilot/` — Portable `SKILL.md` for personal AI agents
 - `reference/` — Public dated SOT manifest (`manifest.json`), `itr_schemas/`, `sbi_ttbr/`, and `stock_prices/`
-- `packages/core/` — Pure TypeScript + Zod deterministic engine (`models/`, `privacy/`, `reference/`, `gates/`, `utils/`, `tests/`)
+- `packages/core/` — Pure TypeScript + Zod deterministic engine (`models/`, `privacy/`, `reference/`, `gates/`, `parsers/`, `reconcile/`, `utils/`, `tests/`)
 - `apps/web/` — Vite + React static browser app & live Free AI Helper tab
 - `tests/fixtures/` — Synthetic, obviously fictional test fixtures only (`synthetic_filer_01/`)
 - `data/` — Local-only developer workspace; gitignored in full

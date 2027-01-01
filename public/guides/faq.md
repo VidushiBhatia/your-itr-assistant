@@ -59,5 +59,14 @@ Raw tradebooks and contract notes force a tool to reconstruct FIFO lots, splits,
 ### How are my `USD SBI TTBR` and `US Stock Prices` CSVs validated?
 As soon as you drop either SOT CSV into Gate 1, the browser checks required columns, date format (`YYYY-MM-DD`), positive numeric rates/prices, and strictly enforces **`USD` only** (rejecting any non-USD rows immediately).
 
+### What does the Cross-Source Discrepancy Check look for?
+In Phase 3 (**Parse & Reconcile**), ITR Copilot compares your uploaded sources side by side: `AIS` vs `Form 16` (gross salary & TDS), multi-employer duplicate standard deduction warnings, `AIS` vs bank savings/FD interest, `AIS` vs combined Indian dividends, `AIS` vs broker **Tax P&L** (also catching out-of-scope intraday/F&O rows), `AIS` vs **`MFCentral`**, prior-year **`Schedule CFL`** timely filing / 8-year expiry, and any contradiction against your Gate 1 Negative Declarations.
+
+### What should I do if my bank interest or capital gains don't match AIS?
+If your actual bank statements are **higher** than AIS (common below reporting thresholds), always report the higher actual amount. If AIS is **higher** than your broker Tax P&L or `MFCentral`, first check whether a second broker account, bank account, or MF folio is missing — only submit **AIS Feedback** on the Income Tax Portal if the AIS entry is factually wrong or duplicated.
+
+### Which file formats parse automatically inside the browser?
+`AIS`/`TIS` JSON, prior-year ITR JSON (`Schedule CFL`), bank interest/dividend CSV/JSON, broker-generated Tax P&L CSV (with a live column mapper), `MFCentral` CSV/JSON, and both `USD` SOT CSVs parse directly in memory. For binary `Form 16` PDFs, the **Parse & Reconcile** tab offers quick local confirmation fields so zero heavy PDF libraries are needed.
+
 ### Why does `Schedule FA` use Jan–Dec 2025 while the rest of my return uses Apr 2025–Mar 2026?
 Indian income tax (`Schedule S`, `OS`, `CG`) follows the Indian Financial Year (**1 Apr 2025 – 31 Mar 2026**). However, foreign-asset disclosure in **`Schedule FA`** legally requires the **foreign calendar year (1 Jan 2025 – 31 Dec 2025)**. ITR Copilot keeps both windows strictly separated.

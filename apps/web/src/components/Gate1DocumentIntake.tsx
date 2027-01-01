@@ -29,6 +29,7 @@ interface Gate1DocumentIntakeProps {
   onLoadDemoPack: () => void;
   onResetGate1: () => void;
   onGoToGate0: () => void;
+  onContinueToPhase3: () => void;
   onGoToHelperWithMissingDocs: () => void;
 }
 
@@ -58,6 +59,7 @@ export default function Gate1DocumentIntake({
   onLoadDemoPack,
   onResetGate1,
   onGoToGate0,
+  onContinueToPhase3,
   onGoToHelperWithMissingDocs,
 }: Gate1DocumentIntakeProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -466,6 +468,11 @@ export default function Gate1DocumentIntake({
               <span className="muted">Document Index SHA-256:</span>{' '}
               <code className="hash-text">{evaluation.signOff.document_index_sha256}</code>
             </div>
+          </div>
+          <div className="link-row no-print" style={{ marginTop: 12 }}>
+            <button type="button" className="btn btn-primary" onClick={onContinueToPhase3}>
+              Continue to Parse &amp; Reconcile →
+            </button>
           </div>
           {evaluation.unclassifiedCount > 0 && (
             <p className="muted" style={{ marginTop: 8, marginBottom: 0 }}>

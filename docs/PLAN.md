@@ -94,12 +94,12 @@ The roadmap follows the **end-user journey** from eligibility check to printable
   - **`US Stock/ETF Historical Prices CSV`** (`CY 2025` & `FY 2025–26` daily USD closing/high prices for `Schedule FA` initial, peak, and closing values)
 - Provide a local drag-and-drop inbox with automatic file classification (`DOC-001`, …) and a hard Gate 1 stop if broker Tax P&L or required SOT CSVs are missing.
 
-### Phase 3 — Core Local Parsers & Cross-Source Discrepancy Engine (*"Do all your numbers agree?"*) *(Next)*
+### Phase 3 — Core Local Parsers & Cross-Source Discrepancy Engine (*"Do all your numbers agree?"*) *(Complete)*
 
 - Build in-browser parsers for `AIS`/`TIS` JSON, `Form 16` (single/multi-employer), bank interest/dividends, broker-generated Tax P&L reports (plus a Tax P&L CSV column mapper — strictly no raw tradebooks), `MFCentral` / CAMS / KFintech statements, and prior-year ITR JSON (`Schedule CFL`).
 - Build the side-by-side **Cross-Source Discrepancy Matrix** (`AIS`/`TIS` vs `Form 16` vs Broker Tax P&L vs `MFCentral`), classifying Red/Yellow deltas and identifying candidates for **AIS Feedback** on the Income Tax Portal.
 
-### Phase 4 — Rule Freeze & Deterministic Tax Engine (`ay_2026_27` — Gate 2 & `Agent A`)
+### Phase 4 — Rule Freeze & Deterministic Tax Engine (`ay_2026_27` — Gate 2 & `Agent A`) *(Next)*
 
 - Freeze `ay_2026_27` rules, applicable schedules, and SHA-256 data/rule hashes.
 - Implement deterministic calculations for **Old vs New Regime comparison** (simple HRA `10(13A)` & Corporate NPS `80CCD(2)`), `Schedule S`, `Schedule OS` (quarterly dividend breakup), `Schedule CG`, `Schedule 112A` (grandfathering & `₹1.25L` exemption), **`Schedule CFL`** (`CYLA`/`BFLA`/`CFL`), **`> ₹50L` Surcharge** (marginal relief & statutory caps), and **computed `Schedule AL`** as of `31 Mar 2026`.
