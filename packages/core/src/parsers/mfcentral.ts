@@ -3,6 +3,7 @@ import { parseCsvTable, parseInrNumber, round2 } from './csv.js';
 
 export interface ParsedMfCentralSummary {
   doc_id: DocId;
+  doc_ids: DocId[];
   source_file: string;
   folio_count: number;
   scheme_count: number;
@@ -86,9 +87,60 @@ export function parseMfCentralCsvOrJson(
 
   return {
     doc_id: docId,
+    doc_ids: [docId],
     source_file: sourceFile,
     folio_count: folios.size,
     scheme_count: schemes.size,
+    equity_stcg_inr: round2(eqStcg),
+    equity_ltcg_112a_inr: round2(eqLtcg),
+    debt_other_stcg_inr: round2(debtStcg),
+    debt_other_ltcg_inr: round2(debtLtcg),
+    dividend_inr: round2(dividend),
+    tds_inr: round2(tds),
+    row_count: rowCount,
+  };
+}
+
+export function mergeMfCentralSummaries(items: ParsedMfCentralSummary[]): ParsedMfCentralSummary {
+  if (items.length === 0) {
+    throw new Error('Cannot merge an empty list of MFCentral summaries.');
+  }
+  if (items.length === 1) {
+    return items[0]!;
+  }
+
+  const docIds: DocId[] = [];
+  const sourceFiles: string[] = [];
+  let folioCount = 0;
+  let schemeCount = 0;
+  let eqStcg = 0;
+  let eqLtcg = 0;
+  let debtStcg = 0;
+  let debtLtcg = 0;
+  let dividend = 0;
+  let tds = 0;
+  let rowCount = 0;
+
+  for (const item of items) {
+    docIds.push(...item.doc_ids);
+    sourceFiles.push(item.source_file);
+    folioCount += item.folio_count;
+    schemeCount += item.scheme_count;
+    eqStcg += item.equity_stcg_inr;
+    eqLtcg += item.equity_ltcg_112a_inr;
+    debtStcg += item.debt_other_stcg_inr;
+    debtLtcg += item.debt_other_ltcg_inr;
+    dividend += item.dividend_inr;
+    tds += item.tds_inr;
+    rowCount += item.row_count;
+  }
+
+  return {
+    doc_id: items[0]!.doc_id,
+    doc_ids: docIds,
+    source_file: sourceFiles.join(', '),
+    folio_count: folioCount,
+    scheme_count: schemeCount,
     equity_stcg_inr: round2(eqStcg),
     equity_ltcg_112a_inr: round2(eqLtcg),
     debt_other_stcg_inr: round2(debtStcg),

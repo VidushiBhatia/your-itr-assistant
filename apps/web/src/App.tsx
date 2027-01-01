@@ -12,6 +12,8 @@ import {
   evaluateGate0,
   evaluateGate1,
   mergeBankSummaries,
+  mergeBrokerTaxPnls,
+  mergeMfCentralSummaries,
   parseAisJson,
   parseBankInterestCsvOrJson,
   parseBrokerTaxPnlCsv,
@@ -167,7 +169,10 @@ export default function App() {
     perquisites_17_2_inr: 0,
     hra_exempt_10_13a_inr: 0,
     standard_deduction_inr: 75000,
+    professional_tax_inr: 0,
     nps_80ccd2_inr: 0,
+    deduction_80c_inr: 0,
+    deduction_80d_inr: 0,
     tds_deducted_inr: 0,
   });
 
@@ -199,8 +204,8 @@ export default function App() {
     let ais: ParsedAisSummary | null = null;
     const form16Employers: ParsedForm16Employer[] = [];
     const bankParts: ParsedBankSummary[] = [];
-    let brokerTaxPnl: ParsedBrokerTaxPnl | null = null;
-    let mfCentral: ParsedMfCentralSummary | null = null;
+    const brokerParts: ParsedBrokerTaxPnl[] = [];
+    const mfParts: ParsedMfCentralSummary[] = [];
     let priorCfl: ParsedPriorItrCfl | null = null;
     let hasBinaryForm16 = false;
 
@@ -223,10 +228,10 @@ export default function App() {
                 perquisites_17_2_inr: manualForm16.perquisites_17_2_inr,
                 hra_exempt_10_13a_inr: manualForm16.hra_exempt_10_13a_inr,
                 standard_deduction_inr: manualForm16.standard_deduction_inr,
-                professional_tax_inr: 0,
+                professional_tax_inr: manualForm16.professional_tax_inr,
                 nps_80ccd2_inr: manualForm16.nps_80ccd2_inr,
-                deduction_80c_inr: 0,
-                deduction_80d_inr: 0,
+                deduction_80c_inr: manualForm16.deduction_80c_inr,
+                deduction_80d_inr: manualForm16.deduction_80d_inr,
                 tds_deducted_inr: manualForm16.tds_deducted_inr,
                 confidence: 'manual',
               });
@@ -235,9 +240,9 @@ export default function App() {
         } else if (doc.category === 'BANK_INTEREST_DIVIDEND' && text) {
           bankParts.push(parseBankInterestCsvOrJson(text, doc.doc_id, doc.file_name));
         } else if (doc.category === 'BROKER_TAX_PNL' && text) {
-          brokerTaxPnl = parseBrokerTaxPnlCsv(text, doc.doc_id, doc.file_name, brokerCustomMapping);
+          brokerParts.push(parseBrokerTaxPnlCsv(text, doc.doc_id, doc.file_name, brokerCustomMapping));
         } else if (doc.category === 'MFCENTRAL_STATEMENT' && text) {
-          mfCentral = parseMfCentralCsvOrJson(text, doc.doc_id, doc.file_name);
+          mfParts.push(parseMfCentralCsvOrJson(text, doc.doc_id, doc.file_name));
         } else if (doc.category === 'PRIOR_YEAR_ITR_JSON' && text) {
           priorCfl = parsePriorItrCflJson(text, doc.doc_id, doc.file_name);
         }
@@ -250,6 +255,8 @@ export default function App() {
 
     const form16 = form16Employers.length > 0 ? consolidateForm16s(form16Employers) : null;
     const bank = bankParts.length > 0 ? mergeBankSummaries(bankParts) : null;
+    const brokerTaxPnl = brokerParts.length > 0 ? mergeBrokerTaxPnls(brokerParts) : null;
+    const mfCentral = mfParts.length > 0 ? mergeMfCentralSummaries(mfParts) : null;
 
     const report = runCrossSourceReconciliation({
       ais,

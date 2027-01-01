@@ -179,8 +179,8 @@ export function runCrossSourceReconciliation(input: CrossSourceInput): Discrepan
     );
     const srcDocIds: DocId[] = [
       ...(bank?.doc_ids ?? []),
-      ...(brokerTaxPnl ? [brokerTaxPnl.doc_id] : []),
-      ...(mfCentral ? [mfCentral.doc_id] : []),
+      ...(brokerTaxPnl?.doc_ids ?? []),
+      ...(mfCentral?.doc_ids ?? []),
     ];
     const divDelta = round2(ais.indian_dividend_inr - srcDiv);
 
@@ -231,7 +231,7 @@ export function runCrossSourceReconciliation(input: CrossSourceInput): Discrepan
         title: 'Out-of-Scope Segment Detected in Broker Tax P&L',
         severity: 'HARD_STOP',
         source_a_label: 'Broker Tax P&L Out-of-Scope Activity',
-        source_a_doc_ids: [brokerTaxPnl.doc_id],
+        source_a_doc_ids: brokerTaxPnl.doc_ids,
         source_a_value_inr: round2(
           brokerTaxPnl.out_of_scope_segments.reduce((acc, s) => acc + s.amount_inr, 0)
         ),
@@ -260,7 +260,7 @@ export function runCrossSourceReconciliation(input: CrossSourceInput): Discrepan
         source_a_doc_ids: [ais.doc_id],
         source_a_value_inr: aisEqCg,
         source_b_label: 'Broker Tax P&L (STCG + LTCG)',
-        source_b_doc_ids: [brokerTaxPnl.doc_id],
+        source_b_doc_ids: brokerTaxPnl.doc_ids,
         source_b_value_inr: brokerEqCg,
         delta_inr: eqDelta,
         ais_feedback_candidate: !eqMatches,
@@ -295,7 +295,7 @@ export function runCrossSourceReconciliation(input: CrossSourceInput): Discrepan
       source_a_doc_ids: [ais.doc_id],
       source_a_value_inr: aisMfCg,
       source_b_label: `MFCentral (${mfCentral.folio_count} folio${mfCentral.folio_count === 1 ? '' : 's'})`,
-      source_b_doc_ids: [mfCentral.doc_id],
+      source_b_doc_ids: mfCentral.doc_ids,
       source_b_value_inr: mfcCg,
       delta_inr: mfDelta,
       ais_feedback_candidate: !mfMatches,

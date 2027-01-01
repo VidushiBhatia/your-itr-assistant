@@ -102,20 +102,21 @@ export function parseForm16(text: string, docId: DocId, sourceFile: string): Par
     return parseFromObject(firstRow, docId, sourceFile, 'parsed_high');
   }
 
-  // Fallback labeled plain-text extraction
+  // Fallback labeled plain-text extraction (skips inline section citations like "u/s 17(2)" or "u/s 10(13A)")
+  const sectionSkip = '(?:[^0-9\\n]*(?:u\\/s|sec(?:tion)?\\.?)\\s*\\d+[a-z0-9()]*)*';
   return {
     doc_id: docId,
     source_file: sourceFile,
     employer_label: `Employer (${docId})`,
-    gross_salary_inr: matchLabeledAmount(trimmed, /gross\s+salary[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    perquisites_17_2_inr: matchLabeledAmount(trimmed, /perquisites?[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    hra_exempt_10_13a_inr: matchLabeledAmount(trimmed, /house\s+rent\s+allowance|hra[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    standard_deduction_inr: matchLabeledAmount(trimmed, /standard\s+deduction[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    professional_tax_inr: matchLabeledAmount(trimmed, /tax\s+on\s+employment|professional\s+tax[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    nps_80ccd2_inr: matchLabeledAmount(trimmed, /80ccd\s*\(\s*2\s*\)[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    deduction_80c_inr: matchLabeledAmount(trimmed, /80c[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    deduction_80d_inr: matchLabeledAmount(trimmed, /80d[^0-9]*([\d,]+(?:\.\d+)?)/i),
-    tds_deducted_inr: matchLabeledAmount(trimmed, /(?:total\s+)?tax\s+deducted|tds[^0-9]*([\d,]+(?:\.\d+)?)/i),
+    gross_salary_inr: matchLabeledAmount(trimmed, new RegExp(`gross\\s+salary${sectionSkip}[^0-9\\n]*([\\d,]+(?:\\.\\d+)?)`, 'i')),
+    perquisites_17_2_inr: matchLabeledAmount(trimmed, new RegExp(`perquisites?${sectionSkip}[^0-9\\n]*([\\d,]+(?:\\.\\d+)?)`, 'i')),
+    hra_exempt_10_13a_inr: matchLabeledAmount(trimmed, new RegExp(`(?:house\\s+rent\\s+allowance|hra)${sectionSkip}[^0-9\\n]*([\\d,]+(?:\\.\\d+)?)`, 'i')),
+    standard_deduction_inr: matchLabeledAmount(trimmed, new RegExp(`standard\\s+deduction${sectionSkip}[^0-9\\n]*([\\d,]+(?:\\.\\d+)?)`, 'i')),
+    professional_tax_inr: matchLabeledAmount(trimmed, new RegExp(`(?:tax\\s+on\\s+employment|professional\\s+tax)${sectionSkip}[^0-9\\n]*([\\d,]+(?:\\.\\d+)?)`, 'i')),
+    nps_80ccd2_inr: matchLabeledAmount(trimmed, /80ccd\s*\(\s*2\s*\)[^0-9\n]*([\d,]+(?:\.\d+)?)/i),
+    deduction_80c_inr: matchLabeledAmount(trimmed, /\b80c(?![a-z])[^0-9\n]*([\d,]+(?:\.\d+)?)/i),
+    deduction_80d_inr: matchLabeledAmount(trimmed, /\b80d(?![a-z])[^0-9\n]*([\d,]+(?:\.\d+)?)/i),
+    tds_deducted_inr: matchLabeledAmount(trimmed, new RegExp(`(?:(?:total\\s+)?tax\\s+deducted|tds)${sectionSkip}[^0-9\\n]*([\\d,]+(?:\\.\\d+)?)`, 'i')),
     confidence: 'parsed_review',
   };
 }

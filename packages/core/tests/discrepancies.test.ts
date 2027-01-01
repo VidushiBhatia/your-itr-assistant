@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseAisJson } from '../src/parsers/ais.js';
 import { parseBankInterestCsvOrJson } from '../src/parsers/bankInterest.js';
-import { parseBrokerTaxPnlCsv } from '../src/parsers/brokerTaxPnl.js';
+import { mergeBrokerTaxPnls, parseBrokerTaxPnlCsv } from '../src/parsers/brokerTaxPnl.js';
 import { consolidateForm16s, parseForm16 } from '../src/parsers/form16.js';
 import { parseMfCentralCsvOrJson } from '../src/parsers/mfcentral.js';
 import { parsePriorItrCflJson } from '../src/parsers/priorItrCfl.js';
@@ -135,5 +135,44 @@ describe('Cross-source discrepancy engine', () => {
     expect(report.counts.hard_stop).toBe(1);
     expect(report.has_blocking_issues).toBe(true);
     expect(report.items[0]?.id).toBe('CHK-EQ-STOP');
+  });
+
+  it('propagates merged multi-broker doc_ids into CHK-EQ-01 and CHK-DIV-01', () => {
+    const ais = parseAisJson(
+      JSON.stringify({
+        entries: [
+          { category: 'INDIAN_DIVIDEND', reported_amount_inr: 3000, tds_inr: 0 },
+          { category: 'EQUITY_STCG', reported_amount_inr: 20000, tds_inr: 0 },
+          { category: 'EQUITY_LTCG_112A', reported_amount_inr: 80000, tds_inr: 0 },
+        ],
+      }),
+      'DOC-001',
+      'ais.json'
+    );
+    const broker = mergeBrokerTaxPnls([
+      parseBrokerTaxPnlCsv(
+        `segment,stcg_111a_inr,ltcg_112a_inr,dividend_inr\nDELIVERY,12000,50000,2000`,
+        'DOC-002',
+        'broker_a.csv'
+      ),
+      parseBrokerTaxPnlCsv(
+        `segment,stcg_111a_inr,ltcg_112a_inr,dividend_inr\nDELIVERY,8000,30000,1000`,
+        'DOC-003',
+        'broker_b.csv'
+      ),
+    ]);
+
+    const report = runCrossSourceReconciliation({
+      ais,
+      brokerTaxPnl: broker,
+      negativeDeclarations: [],
+    });
+
+    const divCheck = report.items.find((i) => i.id === 'CHK-DIV-01');
+    const eqCheck = report.items.find((i) => i.id === 'CHK-EQ-01');
+    expect(divCheck?.severity).toBe('GREEN');
+    expect(divCheck?.source_b_doc_ids).toEqual(['DOC-002', 'DOC-003']);
+    expect(eqCheck?.severity).toBe('GREEN');
+    expect(eqCheck?.source_b_doc_ids).toEqual(['DOC-002', 'DOC-003']);
   });
 });

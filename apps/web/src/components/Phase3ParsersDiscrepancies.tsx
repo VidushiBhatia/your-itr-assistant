@@ -15,7 +15,10 @@ export interface ManualForm16Input {
   perquisites_17_2_inr: number;
   hra_exempt_10_13a_inr: number;
   standard_deduction_inr: number;
+  professional_tax_inr: number;
   nps_80ccd2_inr: number;
+  deduction_80c_inr: number;
+  deduction_80d_inr: number;
   tds_deducted_inr: number;
 }
 
@@ -185,6 +188,33 @@ export default function Phase3ParsersDiscrepancies({
               />
             </label>
             <label className="field-stack">
+              <span>Professional Tax u/s 16(iii) (₹)</span>
+              <input
+                type="number"
+                className="text-input"
+                value={manualForm16.professional_tax_inr}
+                onChange={(e) => updateManualField('professional_tax_inr', e.target.value)}
+              />
+            </label>
+            <label className="field-stack">
+              <span>Deduction u/s 80C (₹)</span>
+              <input
+                type="number"
+                className="text-input"
+                value={manualForm16.deduction_80c_inr}
+                onChange={(e) => updateManualField('deduction_80c_inr', e.target.value)}
+              />
+            </label>
+            <label className="field-stack">
+              <span>Deduction u/s 80D (₹)</span>
+              <input
+                type="number"
+                className="text-input"
+                value={manualForm16.deduction_80d_inr}
+                onChange={(e) => updateManualField('deduction_80d_inr', e.target.value)}
+              />
+            </label>
+            <label className="field-stack">
               <span>TDS Deducted u/s 192 (₹)</span>
               <input
                 type="number"
@@ -293,7 +323,7 @@ export default function Phase3ParsersDiscrepancies({
               <div className="checklist-card">
                 <div className="checklist-card-head">
                   <strong>Broker Tax P&amp;L</strong>
-                  <code>{brokerTaxPnl.doc_id}</code>
+                  <code>{brokerTaxPnl.doc_ids.join(', ')}</code>
                 </div>
                 <div className="kv-list">
                   <div><span>STCG 111A:</span> <strong>{formatInr(brokerTaxPnl.stcg_111a_inr)}</strong></div>
@@ -308,7 +338,7 @@ export default function Phase3ParsersDiscrepancies({
               <div className="checklist-card">
                 <div className="checklist-card-head">
                   <strong>MFCentral ({mfCentral.folio_count} folios)</strong>
-                  <code>{mfCentral.doc_id}</code>
+                  <code>{mfCentral.doc_ids.join(', ')}</code>
                 </div>
                 <div className="kv-list">
                   <div><span>Equity STCG / LTCG:</span> <strong>{formatInr(mfCentral.equity_stcg_inr)} / {formatInr(mfCentral.equity_ltcg_112a_inr)}</strong></div>

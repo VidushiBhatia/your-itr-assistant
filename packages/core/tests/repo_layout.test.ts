@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -27,10 +27,14 @@ describe('Phase 0 repository layout', () => {
       'reference/stock_prices/README.md',
       'tests/fixtures/README.md',
       'tests/fixtures/synthetic_filer_01/profile.json',
-      'data/README.md',
     ];
 
     const missing = required.filter((relPath) => !existsSync(resolve(REPO_ROOT, relPath)));
     expect(missing).toEqual([]);
+  });
+
+  it('keeps data/ ignored in .gitignore for privacy', () => {
+    const gitignore = readFileSync(resolve(REPO_ROOT, '.gitignore'), 'utf8');
+    expect(gitignore).toMatch(/^data\/$/m);
   });
 });

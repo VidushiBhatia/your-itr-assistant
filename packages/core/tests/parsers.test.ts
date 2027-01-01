@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { parseAisJson } from '../src/parsers/ais.js';
 import { parseBankInterestCsvOrJson } from '../src/parsers/bankInterest.js';
-import { parseBrokerTaxPnlCsv } from '../src/parsers/brokerTaxPnl.js';
+import { mergeBrokerTaxPnls, parseBrokerTaxPnlCsv } from '../src/parsers/brokerTaxPnl.js';
 import { bucketDividendQuarter, parseInrNumber } from '../src/parsers/csv.js';
 import { consolidateForm16s, parseForm16 } from '../src/parsers/form16.js';
-import { parseMfCentralCsvOrJson } from '../src/parsers/mfcentral.js';
+import { mergeMfCentralSummaries, parseMfCentralCsvOrJson } from '../src/parsers/mfcentral.js';
 import { parsePriorItrCflJson } from '../src/parsers/priorItrCfl.js';
 
 describe('CSV / INR helpers', () => {
@@ -146,5 +146,84 @@ F202,Short Duration Fund,DEBT,8500,0,1200,0
     const belated = parsePriorItrCflJson(belatedJson, 'DOC-008', 'prior_belated.json');
     expect(belated.belated_forfeiture_risk).toBe(true);
     expect(belated.eligible_stcl_total_inr).toBe(0);
+  });
+
+  it('extracts plain-text Form 16 fields accurately without regex precedence or 80CCD/80DD collisions', () => {
+    const text = `
+      Gross Salary: Rs. 24,50,000.00
+      Perquisites u/s 17(2): 3,00,000
+      House Rent Allowance exempt u/s 10(13A): 1,80,000
+      Standard Deduction: 50,000
+      Tax on Employment: 2,400
+      Deduction u/s 80CCD(2): 1,44,000
+      Deduction u/s 80DD: 75,000
+      Deduction u/s 80C: 1,50,000
+      Deduction u/s 80D: 25,000
+      Total Tax Deducted: 3,20,500
+    `;
+    const out = parseForm16(text, 'DOC-009', 'form16_plain.txt');
+    expect(out.confidence).toBe('parsed_review');
+    expect(out.gross_salary_inr).toBe(2450000);
+    expect(out.perquisites_17_2_inr).toBe(300000);
+    expect(out.hra_exempt_10_13a_inr).toBe(180000);
+    expect(out.standard_deduction_inr).toBe(50000);
+    expect(out.professional_tax_inr).toBe(2400);
+    expect(out.nps_80ccd2_inr).toBe(144000);
+    expect(out.deduction_80c_inr).toBe(150000);
+    expect(out.deduction_80d_inr).toBe(25000);
+    expect(out.tds_deducted_inr).toBe(320500);
+  });
+
+  it('merges multiple Broker Tax P&L CSV summaries', () => {
+    const brokerA = parseBrokerTaxPnlCsv(
+      `segment,stcg_111a_inr,ltcg_112a_inr,dividend_inr,fmv_31jan2018\nDELIVERY,15000,100000,2000,150`,
+      'DOC-010',
+      'broker_a.csv'
+    );
+    const brokerB = parseBrokerTaxPnlCsv(
+      `segment,stcg_111a_inr,ltcg_112a_inr,dividend_inr,buy_value_inr,sell_value_inr\nDELIVERY,5000,25000,500,10000,40000\nINTRADAY,3000,0,0,0,0`,
+      'DOC-011',
+      'broker_b.csv'
+    );
+
+    const merged = mergeBrokerTaxPnls([brokerA, brokerB]);
+    expect(merged.doc_id).toBe('DOC-010');
+    expect(merged.doc_ids).toEqual(['DOC-010', 'DOC-011']);
+    expect(merged.source_file).toBe('broker_a.csv, broker_b.csv');
+    expect(merged.stcg_111a_inr).toBe(20000);
+    expect(merged.ltcg_112a_inr).toBe(125000);
+    expect(merged.equity_dividend_inr).toBe(2500);
+    expect(merged.has_grandfathering_fmv).toBe(true);
+    expect(merged.out_of_scope_segments).toEqual([{ segment: 'INTRADAY', amount_inr: 3000 }]);
+    expect(merged.detected_headers).toContain('fmv_31jan2018');
+    expect(merged.detected_headers).toContain('buy_value_inr');
+    expect(merged.row_count).toBe(3);
+  });
+
+  it('merges multiple MFCentral CSV summaries', () => {
+    const mfcA = parseMfCentralCsvOrJson(
+      `folio,scheme,fund_type,stcg_inr,ltcg_inr,dividend_inr,tds_inr\nF101,Nifty 50,EQUITY,1000,40000,500,50`,
+      'DOC-012',
+      'cams.csv'
+    );
+    const mfcB = parseMfCentralCsvOrJson(
+      `folio,scheme,fund_type,stcg_inr,ltcg_inr,dividend_inr,tds_inr\nF202,Liquid,DEBT,3000,2000,700,70`,
+      'DOC-013',
+      'kfintech.csv'
+    );
+
+    const merged = mergeMfCentralSummaries([mfcA, mfcB]);
+    expect(merged.doc_id).toBe('DOC-012');
+    expect(merged.doc_ids).toEqual(['DOC-012', 'DOC-013']);
+    expect(merged.source_file).toBe('cams.csv, kfintech.csv');
+    expect(merged.folio_count).toBe(2);
+    expect(merged.scheme_count).toBe(2);
+    expect(merged.equity_stcg_inr).toBe(1000);
+    expect(merged.equity_ltcg_112a_inr).toBe(40000);
+    expect(merged.debt_other_stcg_inr).toBe(3000);
+    expect(merged.debt_other_ltcg_inr).toBe(2000);
+    expect(merged.dividend_inr).toBe(1200);
+    expect(merged.tds_inr).toBe(120);
+    expect(merged.row_count).toBe(2);
   });
 });

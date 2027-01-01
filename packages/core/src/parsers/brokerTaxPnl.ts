@@ -18,6 +18,7 @@ export interface OutOfScopeSegmentHit {
 
 export interface ParsedBrokerTaxPnl {
   doc_id: DocId;
+  doc_ids: DocId[];
   source_file: string;
   detected_headers: string[];
   applied_mapping: BrokerTaxPnlColumnMapping;
@@ -112,6 +113,7 @@ export function parseBrokerTaxPnlCsv(
 
   return {
     doc_id: docId,
+    doc_ids: [docId],
     source_file: sourceFile,
     detected_headers: headers,
     applied_mapping: mapping,
@@ -123,5 +125,56 @@ export function parseBrokerTaxPnlCsv(
     has_grandfathering_fmv: hasGrandfathering,
     out_of_scope_segments: outOfScopeSegments,
     row_count: rows.length,
+  };
+}
+
+export function mergeBrokerTaxPnls(items: ParsedBrokerTaxPnl[]): ParsedBrokerTaxPnl {
+  if (items.length === 0) {
+    throw new Error('Cannot merge an empty list of Broker Tax P&L summaries.');
+  }
+  if (items.length === 1) {
+    return items[0]!;
+  }
+
+  const headerSet = new Set<string>();
+  const docIds: DocId[] = [];
+  const sourceFiles: string[] = [];
+  const outOfScopeSegments: OutOfScopeSegmentHit[] = [];
+  let stcg = 0;
+  let ltcg = 0;
+  let dividend = 0;
+  let buyValue = 0;
+  let sellValue = 0;
+  let rowCount = 0;
+  let hasGrandfathering = false;
+
+  for (const item of items) {
+    docIds.push(...item.doc_ids);
+    sourceFiles.push(item.source_file);
+    for (const h of item.detected_headers) headerSet.add(h);
+    stcg += item.stcg_111a_inr;
+    ltcg += item.ltcg_112a_inr;
+    dividend += item.equity_dividend_inr;
+    buyValue += item.buy_value_inr;
+    sellValue += item.sell_value_inr;
+    rowCount += item.row_count;
+    if (item.has_grandfathering_fmv) hasGrandfathering = true;
+    outOfScopeSegments.push(...item.out_of_scope_segments);
+  }
+
+  return {
+    doc_id: items[0]!.doc_id,
+    doc_ids: docIds,
+    source_file: sourceFiles.join(', '),
+    detected_headers: Array.from(headerSet),
+    applied_mapping: items[0]!.applied_mapping,
+    stcg_111a_inr: round2(stcg),
+    ltcg_112a_inr: round2(ltcg),
+    equity_dividend_inr: round2(dividend),
+    buy_value_inr: round2(buyValue),
+    sell_value_inr: round2(sellValue),
+    has_grandfathering_fmv: hasGrandfathering,
+    out_of_scope_segments: outOfScopeSegments,
+    row_count: rowCount,
   };
 }
